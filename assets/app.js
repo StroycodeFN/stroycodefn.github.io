@@ -350,7 +350,7 @@
       const stats = [['Utilisateurs', o.users], ['Nouveaux (7 j)', o.new_7d], ['Nouveaux (30 j)', o.new_30d], ['Actifs (30 j)', o.active_30d], ['Suspendus', o.suspended], ['Rapports ouverts', o.open_reports]]
       $('#stats').replaceChildren(...stats.map(([t, v]) => h('div', { class: 'panel stat' }, h('b', {}, String(v ?? 0)), h('span', {}, t))))
       const { data: pl } = await sb.rpc('admin_plans')
-      if (pl) $('#plan-stats').replaceChildren(...[['Gratuit', pl.lite], ['Standard', pl.standard], ['À vie', pl.lifetime], ['Résiliés (fin de mois)', pl.canceling], ['Paiement en échec', pl.past_due], ['Revenu mensuel estimé', ((pl.standard * 11.99).toFixed(2).replace('.', ',') + ' €')]].map(([t, v]) => h('div', { class: 'panel stat' }, h('b', {}, String(v ?? 0)), h('span', {}, t))))
+      if (pl) $('#plan-stats').replaceChildren(...[['Gratuit', pl.lite], ['Standard', pl.standard], ['À vie', pl.lifetime], ['Offerts', pl.gifts], ['Résiliés (fin de mois)', pl.canceling], ['Paiement en échec', pl.past_due], ['Revenu mensuel estimé', ((pl.standard * 11.99).toFixed(2).replace('.', ',') + ' €')]].map(([t, v]) => h('div', { class: 'panel stat' }, h('b', {}, String(v ?? 0)), h('span', {}, t))))
       const vers = Object.entries(o.versions || {}).sort((a, b) => b[1] - a[1])
       $('#versions').replaceChildren(...vers.map(([v, c]) => h('span', { class: 'pill', style: 'margin:0 6px 6px 0' }, `${v === '?' ? 'jamais lancé' : 'v' + v} · ${c}`)))
       const L = o.launches_30d || [], max = Math.max(1, ...L.map((x) => x.launches))
@@ -364,7 +364,18 @@
       $('#u-body').replaceChildren(...data.map((u) => h('tr', {},
         h('td', {}, u.email), h('td', {}, u.display_name || '—'), h('td', {}, fmtDate(u.created_at)),
         h('td', {}, u.email_confirmed ? h('span', { class: 'pill green' }, 'vérifiée') : h('span', { class: 'pill' }, 'en attente')),
-        h('td', {}, u.last_version ? 'v' + u.last_version : '—'), h('td', {}, u.plan ? h('span', { class: 'pill green' }, PLAN_NAME[u.plan]) : '—'), h('td', {}, fmtDate(u.last_seen)),
+        h('td', {}, u.last_version ? 'v' + u.last_version : '—'), h('td', {}, h('span', { class: 'pill' + (u.plan && u.plan !== 'lite' ? ' green' : '') }, (PLAN_NAME[u.plan] || '—') + (u.gift ? ' (offert)' : '')), ' ',
+          // offer / remove a plan without payment (a plan paid through Stripe is managed in Stripe)
+          (u.gift || u.plan === 'lite') ? h('select', { class: 'btn-sm', 'aria-label': 'Plan offert à ' + u.email, style: 'width:auto;padding:2px 6px;margin-top:4px', onchange: async (e) => {
+            const v = e.target.value; if (!v) return
+            const plan = v === 'none' ? null : v
+            if (!confirm(plan ? `Offrir le plan ${PLAN_NAME[plan]} à ${u.email}, sans paiement ?` : `Retirer le plan offert à ${u.email} ? (retour au plan Gratuit)`)) { e.target.value = ''; return }
+            e.target.disabled = true
+            const { error } = await sb.rpc('admin_set_plan', { p_user: u.id, p_plan: plan })
+            if (error) say($('#u-msg'), /Stripe/.test(error.message) ? 'Ce plan est payé : il se gère dans Stripe.' : fr(error), 'err')
+            else say($('#u-msg'), plan ? `Plan ${PLAN_NAME[plan]} offert à ${u.email}.` : `Plan offert retiré à ${u.email}.`, 'ok')
+            users(); ov(); audit()
+          } }, h('option', { value: '' }, 'Offrir…'), h('option', { value: 'lifetime' }, 'À vie'), h('option', { value: 'standard' }, 'Standard'), u.gift ? h('option', { value: 'none' }, 'Retirer le cadeau') : null) : null), h('td', {}, fmtDate(u.last_seen)),
         h('td', {}, u.suspended ? h('span', { class: 'pill red' }, 'suspendu') : h('span', { class: 'pill green' }, 'actif')),
         h('td', {}, u.id === s.user.id ? '' : h('button', { class: 'btn btn-sm ' + (u.suspended ? '' : 'btn-ghost'), onclick: async (e) => {
           if (!confirm(`${u.suspended ? 'Réactiver' : 'Suspendre'} le compte ${u.email} ?`)) return
@@ -387,7 +398,7 @@
     }
     const audit = async () => {
       const { data } = await sb.rpc('admin_audit_log', { p_limit: 50 })
-      const T = { plans: 'plans consultés', overview: 'statistiques consultées', list_users: 'comptes consultés', suspend: 'compte suspendu', reactivate: 'compte réactivé', list_reports: 'rapports consultés', report_status: 'rapport modifié', setting: 'réglage modifié' }
+      const T = { gift_plan: 'plan offert ou retiré', plans: 'plans consultés', overview: 'statistiques consultées', list_users: 'comptes consultés', suspend: 'compte suspendu', reactivate: 'compte réactivé', list_reports: 'rapports consultés', report_status: 'rapport modifié', setting: 'réglage modifié' }
       $('#au-body').replaceChildren(...(data || []).map((a) => h('tr', {}, h('td', {}, fmtDateTime(a.at)), h('td', {}, a.admin_email || '—'), h('td', {}, T[a.action] || a.action), h('td', { class: 'wrap' }, a.target || ''))))
     }
     const settings = async () => {
