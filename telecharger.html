@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.github.com; base-uri 'self'; form-action 'self'; object-src 'none'; manifest-src 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="index,follow">
+<meta name="description" content="Stroy, l'application de bureau qui donne une vraie interface à Claude Code : code, agents, Studio 3D.">
+<meta name="theme-color" content="#05030c">
+<title>Télécharger Stroy</title>
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/u.css">
+</head>
+<body data-page="download">
+<main>
+<section class="hero u12">
+  <img class="hero-logo" src="assets/logo-128.png" alt="">
+  <h1>Télécharger Stroy</h1>
+  <p>Pour Windows 10 et 11 (64 bits). Les mises à jour suivantes s'installent toutes seules, signées et vérifiées.</p>
+  <div class="row hidden" id="dl-ok"><a class="btn btn-lg" id="dl-btn" href="#" rel="noopener">Télécharger l'installateur</a></div>
+  <div class="hidden" id="dl-need"><p class="msg" id="dl-why"></p><div class="row u8"><a class="btn btn-lg" id="dl-go" href="tarifs.html">Choisir un plan</a></div></div>
+  <p class="hero-note" id="dl-info">Vérification de votre accès…</p>
+</section>
+<section class="prose-page u11">
+  <div class="panel">
+    <h2>Installation</h2>
+    <ol>
+      <li>Lancez <b>Stroy-Setup.exe</b>. Windows peut afficher « Windows a protégé votre ordinateur » (installateur non signé par un certificat payant) : cliquez sur <b>Informations complémentaires</b> puis <b>Exécuter quand même</b>.</li>
+      <li>Au premier lancement, Stroy installe Claude Code s'il manque (installateur officiel d'Anthropic).</li>
+      <li>Connectez Claude avec la méthode officielle (<b>claude auth login</b>, dans votre navigateur). Stroy ne vous demande jamais votre mot de passe Claude.</li>
+      <li>Connectez-vous à votre compte Stroy (le même que sur ce site) : Stroy vérifie votre plan.</li>
+    </ol>
+    <p class="small">Stroy utilise votre propre accès à Claude Code : votre consommation et votre facturation restent celles de votre compte Claude.</p>
+  </div>
+</section>
+</main>
+<script src="assets/config.js"></script>
+<script src="assets/supabase.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

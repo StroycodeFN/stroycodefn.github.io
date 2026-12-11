@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.github.com; base-uri 'self'; form-action 'self'; object-src 'none'; manifest-src 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="index,follow">
+<meta name="description" content="Stroy, l'application de bureau qui donne une vraie interface à Claude Code : code, agents, Studio 3D.">
+<meta name="theme-color" content="#05030c">
+<title>Support — Stroy</title>
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/u.css">
+</head>
+<body data-page="support">
+<main>
+<section class="prose-page">
+  <h1>Support</h1>
+  <p>Une question, un problème ? Commencez par ces réponses.</p>
+  <h2>Stroy ne trouve pas Claude Code</h2><p>Relancez Stroy : il réinstalle Claude Code avec l'installateur officiel. Vérifiez ensuite votre connexion à Internet.</p>
+  <h2>« Windows a protégé votre ordinateur »</h2><p>L'installateur n'a pas de certificat de signature payant. Cliquez sur « Informations complémentaires », puis « Exécuter quand même ». Les mises à jour sont, elles, signées et vérifiées par Stroy.</p>
+  <h2>Ma consommation Claude</h2><p>Stroy utilise votre propre accès à Claude Code. La jauge de Stroy affiche les limites officielles de votre compte Claude, facturé à part par Anthropic.</p>
+  <h2>Mon abonnement Stroy</h2><p>Changer de plan, mettre à jour la carte, télécharger une facture ou résilier : <a href="compte.html">Mon compte</a> > Gérer mon abonnement.</p>
+  <h2>J'ai oublié mon mot de passe Stroy</h2><p><a href="reinitialiser.html">Réinitialisez-le ici</a>. Personne, pas même l'équipe Stroy, ne peut lire votre mot de passe.</p>
+  <p class="hidden" id="s-contact">Contact : <a id="s-mail" href="#"></a></p>
+  <div class="panel u28"><h2>Signaler un problème technique</h2>
+    <p class="sub" id="r-signin"><a href="connexion.html">Connectez-vous</a> pour envoyer un rapport.</p>
+    <form id="f-report" class="hidden" novalidate>
+      <label for="r-kind">Type</label><select id="r-kind"><option value="bug">Bug</option><option value="crash">Plantage</option><option value="other">Autre</option></select>
+      <label for="r-version">Version de Stroy (facultatif)</label><input id="r-version" placeholder="0.5.1" maxlength="20">
+      <label for="r-text">Description</label><textarea id="r-text" maxlength="2000" required></textarea>
+      <p class="hint">N'y mettez ni mot de passe, ni clé, ni contenu privé de vos conversations.</p>
+      <div class="row"><button class="btn" type="submit">Envoyer</button></div><p class="msg" id="r-msg" role="status" aria-live="polite"></p>
+    </form></div>
+</section>
+</main>
+<script src="assets/config.js"></script>
+<script src="assets/supabase.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

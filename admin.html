@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.github.com; base-uri 'self'; form-action 'self'; object-src 'none'; manifest-src 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Stroy, l'application de bureau qui donne une vraie interface à Claude Code : code, agents, Studio 3D.">
+<meta name="theme-color" content="#05030c">
+<title>Administration — Stroy</title>
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/u.css">
+</head>
+<body data-page="admin">
+<main>
+<section class="u17">
+  <div class="panel hidden" id="adm-denied"><h2>Accès refusé</h2><p class="sub">Cette page est réservée aux administrateurs de Stroy.</p></div>
+  <div class="hidden" id="adm">
+    <h1 class="u18">Administration</h1>
+    <p class="msg" id="ov-msg"></p>
+    <div class="stats" id="stats"></div>
+    <div class="stats u19" id="plan-stats"></div>
+    <div class="panel u20"><h2>Versions utilisées</h2><div id="versions" class="u21"></div>
+      <h2 class="u22">Lancements (30 jours)</h2><div class="bars" id="launches"></div><p class="small hidden" id="launches-empty">Aucun lancement enregistré.</p></div>
+    <div class="panel"><h2>Comptes</h2><div class="row u23"><input id="u-search" placeholder="Rechercher un e-mail ou un nom" aria-label="Rechercher un compte" class="u24"><button class="btn btn-ghost btn-sm" id="u-prev" type="button">Précédent</button><span class="small" id="u-page"></span><button class="btn btn-ghost btn-sm" id="u-next" type="button">Suivant</button></div>
+      <div class="table-wrap"><table><thead><tr><th>E-mail</th><th>Nom</th><th>Inscription</th><th>Adresse</th><th>Version</th><th>Plan</th><th>Vu le</th><th>État</th><th></th></tr></thead><tbody id="u-body"></tbody></table></div><p class="msg" id="u-msg"></p></div>
+    <div class="panel"><h2>Rapports techniques</h2><div class="row u23"><select id="r-status" aria-label="Filtrer les rapports" class="u25"><option value="open">Ouverts</option><option value="closed">Clos</option><option value="">Tous</option></select></div>
+      <div class="table-wrap"><table><thead><tr><th>Date</th><th>Compte</th><th>Version</th><th>Type</th><th>Message</th><th></th></tr></thead><tbody id="rep-body"></tbody></table></div><p class="small hidden" id="rep-empty">Aucun rapport.</p><p class="msg" id="rep-msg"></p></div>
+    <form class="panel" id="f-settings" novalidate><h2>Réglages</h2>
+      <label class="small u26"><input id="st-signups" type="checkbox" class="u27"> Inscriptions ouvertes</label>
+      <label for="st-maint">Message affiché sur le site (vide = aucun)</label><input id="st-maint" maxlength="300">
+      <label for="st-support">E-mail de support affiché</label><input id="st-support" type="email">
+      <label for="st-latest">Dernière version annoncée</label><input id="st-latest" maxlength="20">
+      <div class="row"><button class="btn" type="submit">Enregistrer</button></div><p class="msg" id="st-msg"></p></form>
+    <div class="panel"><h2>Journal d'audit</h2><p class="sub">Chaque action d'administration est enregistrée côté serveur.</p>
+      <div class="table-wrap"><table><thead><tr><th>Date</th><th>Admin</th><th>Action</th><th>Cible</th></tr></thead><tbody id="au-body"></tbody></table></div></div>
+  </div>
+</section>
+</main>
+<script src="assets/config.js"></script>
+<script src="assets/supabase.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

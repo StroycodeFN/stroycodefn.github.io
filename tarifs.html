@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.github.com; base-uri 'self'; form-action 'self'; object-src 'none'; manifest-src 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="index,follow">
+<meta name="description" content="Stroy, l'application de bureau qui donne une vraie interface à Claude Code : code, agents, Studio 3D.">
+<meta name="theme-color" content="#05030c">
+<title>Tarifs — Stroy</title>
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/u.css">
+</head>
+<body data-page="pricing">
+<main>
+<section class="hero u9">
+  <h1>Choisissez votre <span class="grad">plan</span></h1>
+  <p>Un plan est nécessaire pour télécharger et utiliser Stroy. Le paiement se fait ici, dans votre navigateur, sur la page sécurisée de Stripe : jamais dans l'application.</p>
+</section>
+<p class="msg u10" id="pl-msg" role="status" aria-live="polite"></p>
+<section class="plans">
+  <article class="panel plan" data-plan="lite"><h3>Lite</h3><div class="price">6,99 € <small>/ mois</small></div><ul><li>Stroy Code : projets de code et UEFN, fichiers, terminal</li><li>Stroy Agent et l'AI Activity Center</li><li>2 heures d'utilisation par jour</li><li>Mises à jour incluses</li></ul><button class="btn btn-ghost" type="button" data-buy="lite">Choisir Lite</button></article>
+  <article class="panel plan best" data-plan="standard"><span class="tag">Le plus choisi</span><h3>Standard</h3><div class="price">11,99 € <small>/ mois</small></div><ul><li>Tout Stroy, sans limite de temps</li><li>Stroy Studio 3D (Blender intégré)</li><li>Tout ce que contient Lite</li><li>Mises à jour incluses</li></ul><button class="btn" type="button" data-buy="standard">Choisir Standard</button></article>
+  <article class="panel plan" data-plan="lifetime"><h3>À vie</h3><div class="price">850 € <small>une fois</small></div><ul><li>Tout ce que contient Standard</li><li>Payé une seule fois, sans abonnement</li><li>Mises à jour incluses</li><li>Aucun renouvellement</li></ul><button class="btn btn-ghost" type="button" data-buy="lifetime">Acheter à vie</button></article>
+</section>
+<section class="prose-page u11">
+  <div class="panel">
+    <h2>Questions fréquentes</h2>
+    <p><b>Faut-il aussi un abonnement Claude ?</b> Oui. Stroy utilise votre propre compte Claude Code ; il est facturé à part par Anthropic.</p>
+    <p><b>Comment résilier ?</b> Dans <a href="compte.html">Mon compte</a> > Gérer mon abonnement. Vous gardez l'accès jusqu'à la fin du mois payé.</p>
+    <p><b>Changer de plan ?</b> Au même endroit : le passage de Lite à Standard (ou l'inverse) est calculé au prorata.</p>
+    <p><b>Comment sont comptées les 2 heures du plan Lite ?</b> Seul le temps où vous utilisez vraiment Stroy compte (fenêtre ouverte avec une action de votre part dans les 5 dernières minutes, ou Claude au travail). Le compteur repart à zéro chaque jour à minuit, heure de Paris.</p>
+    <p class="small">Prix TTC. Paiement par carte, géré par Stripe : Stroy ne voit jamais vos numéros de carte.</p>
+  </div>
+</section>
+</main>
+<script src="assets/config.js"></script>
+<script src="assets/supabase.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
