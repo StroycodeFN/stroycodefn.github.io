@@ -371,9 +371,11 @@
             const plan = v === 'none' ? null : v
             if (!confirm(plan ? `Offrir le plan ${PLAN_NAME[plan]} à ${u.email}, sans paiement ?` : `Retirer le plan offert à ${u.email} ? (retour au plan Gratuit)`)) { e.target.value = ''; return }
             e.target.disabled = true
-            const { error } = await sb.rpc('admin_set_plan', { p_user: u.id, p_plan: plan })
-            if (error) say($('#u-msg'), /Stripe/.test(error.message) ? 'Ce plan est payé : il se gère dans Stripe.' : fr(error), 'err')
-            else say($('#u-msg'), plan ? `Plan ${PLAN_NAME[plan]} offert à ${u.email}.` : `Plan offert retiré à ${u.email}.`, 'ok')
+            // Edge Function admin-plan: the database checks the admin, then the person gets an e-mail
+            const { data, error } = await sb.functions.invoke('admin-plan', { body: { user: u.id, plan } })
+            let code = null; if (error) { try { code = (await error.context.json()).error } catch {} }
+            if (error) say($('#u-msg'), code === 'paid-plan' ? 'Ce plan est payé : il se gère dans Stripe.' : code === 'forbidden' ? 'Accès refusé.' : 'Le service ne répond pas. Réessayez.', 'err')
+            else say($('#u-msg'), plan ? `Plan ${PLAN_NAME[plan]} offert à ${u.email}. ` + (data && data.mailed ? 'Un e-mail lui a été envoyé.' : 'L\'e-mail n\'a pas pu partir (réglage Gmail ?), mais le plan est bien actif.') : `Plan offert retiré à ${u.email}.`, data && plan && !data.mailed ? 'err' : 'ok')
             users(); ov(); audit()
           } }, h('option', { value: '' }, 'Offrir…'), h('option', { value: 'lifetime' }, 'À vie'), h('option', { value: 'standard' }, 'Standard'), u.gift ? h('option', { value: 'none' }, 'Retirer le cadeau') : null) : null), h('td', {}, fmtDate(u.last_seen)),
         h('td', {}, u.suspended ? h('span', { class: 'pill red' }, 'suspendu') : h('span', { class: 'pill green' }, 'actif')),
@@ -422,6 +424,12 @@
     $('#u-prev').addEventListener('click', () => { offset = Math.max(0, offset - 50); users() })
     $('#r-status').addEventListener('change', reports)
     await ov(); await users(); await reports(); await settings(); await audit()
+    // live: accounts and plans refreshed every 15 s while this tab is shown (not while a menu is open or a search is typed)
+    setInterval(() => {
+      if (document.hidden || document.activeElement?.tagName === 'SELECT' || document.activeElement === $('#u-search')) return
+      ov().catch(() => {}); users().catch(() => {})
+      $('#live').textContent = 'En direct · mis à jour à ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+    }, 15000)
   }
 
   const run = pages[page]

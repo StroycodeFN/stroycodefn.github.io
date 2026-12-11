@@ -16,14 +16,15 @@
 .u15{text-align:center;margin-top:16px}
 .u16{max-width:640px}
 .u17{margin:40px 0 80px}
-.u18{font-size:32px;margin:0 0 16px}
-.u19{margin-top:12px}
-.u20{margin-top:16px}
-.u21{margin-top:10px}
-.u22{margin-top:18px}
-.u23{margin-top:8px}
-.u24{max-width:340px}
-.u25{max-width:200px}
-.u26{display:flex;gap:8px;align-items:center}
-.u27{width:auto}
-.u28{margin-top:32px}
+.u18{font-size:32px;margin:0 0 4px}
+.u19{margin:0 0 16px}
+.u20{margin-top:12px}
+.u21{margin-top:16px}
+.u22{margin-top:10px}
+.u23{margin-top:18px}
+.u24{margin-top:8px}
+.u25{max-width:340px}
+.u26{max-width:200px}
+.u27{display:flex;gap:8px;align-items:center}
+.u28{width:auto}
+.u29{margin-top:32px}

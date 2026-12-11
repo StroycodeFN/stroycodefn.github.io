@@ -18,18 +18,18 @@
 <section class="u17">
   <div class="panel hidden" id="adm-denied"><h2>Accès refusé</h2><p class="sub">Cette page est réservée aux administrateurs de Stroy.</p></div>
   <div class="hidden" id="adm">
-    <h1 class="u18">Administration</h1>
+    <h1 class="u18">Administration</h1><p class="small u19" id="live">En direct · mise à jour toutes les 15 secondes</p>
     <p class="msg" id="ov-msg"></p>
     <div class="stats" id="stats"></div>
-    <div class="stats u19" id="plan-stats"></div>
-    <div class="panel u20"><h2>Versions utilisées</h2><div id="versions" class="u21"></div>
-      <h2 class="u22">Lancements (30 jours)</h2><div class="bars" id="launches"></div><p class="small hidden" id="launches-empty">Aucun lancement enregistré.</p></div>
-    <div class="panel"><h2>Comptes</h2><div class="row u23"><input id="u-search" placeholder="Rechercher un e-mail ou un nom" aria-label="Rechercher un compte" class="u24"><button class="btn btn-ghost btn-sm" id="u-prev" type="button">Précédent</button><span class="small" id="u-page"></span><button class="btn btn-ghost btn-sm" id="u-next" type="button">Suivant</button></div>
+    <div class="stats u20" id="plan-stats"></div>
+    <div class="panel u21"><h2>Versions utilisées</h2><div id="versions" class="u22"></div>
+      <h2 class="u23">Lancements (30 jours)</h2><div class="bars" id="launches"></div><p class="small hidden" id="launches-empty">Aucun lancement enregistré.</p></div>
+    <div class="panel"><h2>Comptes</h2><div class="row u24"><input id="u-search" placeholder="Rechercher un e-mail ou un nom" aria-label="Rechercher un compte" class="u25"><button class="btn btn-ghost btn-sm" id="u-prev" type="button">Précédent</button><span class="small" id="u-page"></span><button class="btn btn-ghost btn-sm" id="u-next" type="button">Suivant</button></div>
       <div class="table-wrap"><table><thead><tr><th>E-mail</th><th>Nom</th><th>Inscription</th><th>Adresse</th><th>Version</th><th>Plan</th><th>Vu le</th><th>État</th><th></th></tr></thead><tbody id="u-body"></tbody></table></div><p class="msg" id="u-msg"></p></div>
-    <div class="panel"><h2>Rapports techniques</h2><div class="row u23"><select id="r-status" aria-label="Filtrer les rapports" class="u25"><option value="open">Ouverts</option><option value="closed">Clos</option><option value="">Tous</option></select></div>
+    <div class="panel"><h2>Rapports techniques</h2><div class="row u24"><select id="r-status" aria-label="Filtrer les rapports" class="u26"><option value="open">Ouverts</option><option value="closed">Clos</option><option value="">Tous</option></select></div>
       <div class="table-wrap"><table><thead><tr><th>Date</th><th>Compte</th><th>Version</th><th>Type</th><th>Message</th><th></th></tr></thead><tbody id="rep-body"></tbody></table></div><p class="small hidden" id="rep-empty">Aucun rapport.</p><p class="msg" id="rep-msg"></p></div>
     <form class="panel" id="f-settings" novalidate><h2>Réglages</h2>
-      <label class="small u26"><input id="st-signups" type="checkbox" class="u27"> Inscriptions ouvertes</label>
+      <label class="small u27"><input id="st-signups" type="checkbox" class="u28"> Inscriptions ouvertes</label>
       <label for="st-maint">Message affiché sur le site (vide = aucun)</label><input id="st-maint" maxlength="300">
       <label for="st-support">E-mail de support affiché</label><input id="st-support" type="email">
       <label for="st-latest">Dernière version annoncée</label><input id="st-latest" maxlength="20">
