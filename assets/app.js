@@ -83,7 +83,7 @@
   async function session() { if (!sb) return null; const { data } = await sb.auth.getSession(); return data.session }
 
   // ───── plans (paid through Stripe, in the browser only) ─────
-  const PLAN_NAME = { lite: 'Lite', standard: 'Standard', lifetime: 'À vie' }
+  const PLAN_NAME = { lite: 'Gratuit', standard: 'Standard', lifetime: 'À vie' }
   async function myPlan() { const { data, error } = await sb.rpc('my_plan'); if (error) throw error; return data || {} }
   // Edge Function `billing`: returns the Stripe page to open (Checkout or Customer Portal)
   async function billing(body) {
@@ -159,17 +159,22 @@
     if (s) { try { current = (await myPlan()).plan } catch {} }
     $$('[data-buy]').forEach((b) => {
       const k = b.dataset.buy
+      if (k === 'lite') { // free: an account is enough
+        if (current) { b.textContent = current === 'lite' ? 'Votre plan actuel' : 'Inclus dans votre plan'; b.disabled = true; b.closest('.plan').classList.toggle('current', current === 'lite'); return }
+        b.addEventListener('click', () => location.assign(s ? 'telecharger.html' : 'connexion.html?suite=telecharger#inscription'))
+        return
+      }
       if (current === k || current === 'lifetime') { b.textContent = current === k ? 'Votre plan actuel' : 'Inclus dans votre plan'; b.disabled = true; b.closest('.plan').classList.toggle('current', current === k); return }
-      if (current && k !== 'lifetime') b.textContent = 'Changer pour ' + PLAN_NAME[k]
+
       b.addEventListener('click', () => busy(b, async () => {
         if (!s) return location.assign('connexion.html?suite=tarifs&plan=' + k + '#inscription')
         say(m, 'Ouverture de la page de paiement sécurisée…')
-        try { await billing(current && k !== 'lifetime' ? { action: 'portal' } : { action: 'checkout', plan: k }) } catch (e) { say(m, e.message, 'err') }
+        try { await billing({ action: 'checkout', plan: k }) } catch (e) { say(m, e.message, 'err') }
       }))
     })
     // came back from sign-in with a chosen plan: go straight to payment
     const want = q.get('plan')
-    if (s && !current && /^(lite|standard|lifetime)$/.test(want || '')) { const b = $(`[data-buy="${want}"]`); if (b) b.click() }
+    if (s && current === 'lite' && /^(standard|lifetime)$/.test(want || '')) { const b = $(`[data-buy="${want}"]`); if (b) b.click() }
   }
 
   pages.login = async () => {
@@ -254,7 +259,7 @@
       let p = {}
       for (let i = 0; i < (new URLSearchParams(location.search).get('paiement') === 'ok' ? 10 : 1); i++) { // the Stripe webhook can take a few seconds
         try { p = await myPlan() } catch { p = {} }
-        if (p.plan) break
+        if (p.plan && p.plan !== 'lite') break // after a payment, wait until the paid plan shows up
         await new Promise((r) => setTimeout(r, 2000))
       }
       if (!p.plan) {
@@ -264,15 +269,16 @@
       } else {
         $('#pl-name').textContent = 'Plan ' + PLAN_NAME[p.plan]
         $('#pl-dl').classList.remove('hidden')
-        if (p.plan !== 'lifetime') {
+        if (p.plan === 'standard') {
           $('#pl-portal').classList.remove('hidden')
-          $('#pl-detail').textContent = (p.cancel_at_period_end ? 'Résilié : accès jusqu\'au ' : 'Renouvellement le ') + fmtDate(p.period_end) + (p.status === 'past_due' ? ' · paiement en échec, mettez à jour votre carte' : '')
-        } else $('#pl-detail').textContent = 'Acheté une fois pour toutes. Merci !'
+          if (p.plan === 'standard') $('#pl-detail').textContent = (p.cancel_at_period_end ? 'Résilié : accès jusqu\'au ' : 'Renouvellement le ') + fmtDate(p.period_end) + (p.status === 'past_due' ? ' · paiement en échec, mettez à jour votre carte' : '')
+        } else if (p.plan === 'lifetime') $('#pl-detail').textContent = 'Acheté une fois pour toutes. Merci !'
         if (p.plan === 'lite') {
           const used = Math.min(p.used_today || 0, 7200)
-          $('#pl-detail').textContent += ` · Aujourd'hui : ${Math.floor(used / 60)} min utilisées sur 120`
+          $('#pl-detail').textContent = `Aujourd'hui : ${Math.floor(used / 60)} min utilisées sur 120`
           $('#pl-meter').classList.remove('hidden'); $('#pl-bar').style.width = Math.round((used / 7200) * 100) + '%'
           $('#pl-choose').textContent = 'Passer à Standard'; $('#pl-choose').classList.remove('hidden')
+          if (p.stored_plan === 'standard') $('#pl-portal').classList.remove('hidden') // past invoices
         }
       }
       $('#pl-portal').addEventListener('click', (e) => busy(e.target, async () => { say(pm, 'Ouverture du portail sécurisé…'); try { await billing({ action: 'portal' }) } catch (er) { say(pm, er.message, 'err') } }))
@@ -344,7 +350,7 @@
       const stats = [['Utilisateurs', o.users], ['Nouveaux (7 j)', o.new_7d], ['Nouveaux (30 j)', o.new_30d], ['Actifs (30 j)', o.active_30d], ['Suspendus', o.suspended], ['Rapports ouverts', o.open_reports]]
       $('#stats').replaceChildren(...stats.map(([t, v]) => h('div', { class: 'panel stat' }, h('b', {}, String(v ?? 0)), h('span', {}, t))))
       const { data: pl } = await sb.rpc('admin_plans')
-      if (pl) $('#plan-stats').replaceChildren(...[['Lite', pl.lite], ['Standard', pl.standard], ['À vie', pl.lifetime], ['Résiliés (fin de mois)', pl.canceling], ['Paiement en échec', pl.past_due], ['Revenu mensuel estimé', ((pl.lite * 6.99 + pl.standard * 11.99).toFixed(2).replace('.', ',') + ' €')]].map(([t, v]) => h('div', { class: 'panel stat' }, h('b', {}, String(v ?? 0)), h('span', {}, t))))
+      if (pl) $('#plan-stats').replaceChildren(...[['Gratuit', pl.lite], ['Standard', pl.standard], ['À vie', pl.lifetime], ['Résiliés (fin de mois)', pl.canceling], ['Paiement en échec', pl.past_due], ['Revenu mensuel estimé', ((pl.standard * 11.99).toFixed(2).replace('.', ',') + ' €')]].map(([t, v]) => h('div', { class: 'panel stat' }, h('b', {}, String(v ?? 0)), h('span', {}, t))))
       const vers = Object.entries(o.versions || {}).sort((a, b) => b[1] - a[1])
       $('#versions').replaceChildren(...vers.map(([v, c]) => h('span', { class: 'pill', style: 'margin:0 6px 6px 0' }, `${v === '?' ? 'jamais lancé' : 'v' + v} · ${c}`)))
       const L = o.launches_30d || [], max = Math.max(1, ...L.map((x) => x.launches))
