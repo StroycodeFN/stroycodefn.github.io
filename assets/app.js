@@ -115,6 +115,22 @@
   const settingsP = banner().catch(() => ({}))
   if (sb) refreshNav().catch(() => {})
 
+  // ───── visit counter: daily totals only (no cookie, no storage, no identifier). An arrival = the previous page is not ours.
+  function countVisit() {
+    if (!sb || page === 'admin' || location.protocol !== 'https:' || navigator.webdriver) return
+    const nav = performance.getEntriesByType('navigation')[0]
+    if (nav && nav.type !== 'navigate') return // reload, back and forward are not new views
+    let host = ''
+    try { host = document.referrer ? new URL(document.referrer).hostname.toLowerCase() : '' } catch {}
+    const is = (re) => re.test(host)
+    const from = !host ? 'direct' : host === location.hostname ? 'internal'
+      : is(/(^|\.)google\.[a-z.]+$/) ? 'google' : is(/(^|\.)(bing|duckduckgo|qwant|ecosia|yahoo|yandex)\.[a-z.]+$|^search\./) ? 'search'
+      : is(/(^|\.)(youtube|tiktok|instagram|facebook|twitter|x|discord|reddit|twitch)\.(com|tv|gg)$|^t\.co$|^youtu\.be$/) ? 'social' : 'other'
+    const name = (location.pathname.split('/').pop() || 'index').replace(/\.html$/, '')
+    sb.rpc('record_visit', { p_page: name, p_from: from }).then(() => {}, () => {})
+  }
+  countVisit()
+
   // ───── pages ─────
   const pages = {}
 
@@ -358,6 +374,20 @@
       $('#launches').replaceChildren(...L.map((x) => h('i', { title: `${fmtDate(x.day)} : ${x.launches}`, style: `height:${Math.round((x.launches / max) * 100)}%` })))
       $('#launches-empty').classList.toggle('hidden', L.length > 0)
     }
+    const visits = async () => {
+      const { data: v, error } = await sb.rpc('admin_visits')
+      if (error || !v) return say($('#ov-msg'), fr(error), 'err')
+      $('#visit-stats').replaceChildren(...[["Aujourd'hui", v.today], ['7 jours', v.d7], ['30 jours', v.d30], ['Pages vues (30 j)', v.views_30d]].map(([t, x]) => h('div', { class: 'panel stat' }, h('b', {}, String(x ?? 0)), h('span', {}, t))))
+      const L = v.days || [], max = Math.max(1, ...L.map((x) => x.visits))
+      $('#visit-bars').replaceChildren(...L.map((x) => h('i', { title: `${fmtDate(x.day)} : ${x.visits}`, style: `height:${Math.round((x.visits / max) * 100)}%` })))
+      const none = !v.views_30d
+      $('#visit-bars').classList.toggle('hidden', none); $('#visits-empty').classList.toggle('hidden', !none)
+      const F = { direct: 'Accès direct', google: 'Google', search: 'Autres moteurs', social: 'Réseaux sociaux', other: 'Autres sites' }
+      const P = { index: 'Accueil', tarifs: 'Tarifs', telecharger: 'Télécharger', support: 'Support', connexion: 'Connexion', compte: 'Mon compte', conditions: 'Conditions', confidentialite: 'Confidentialité', reinitialiser: 'Mot de passe oublié', verifier: 'Vérification e-mail' }
+      const line = (o, names) => Object.entries(o || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${names[k] || k} ${n}`).join(' · ')
+      $('#visit-from').textContent = none ? '' : 'Provenance : ' + line(v.from, F)
+      $('#visit-pages').textContent = none ? '' : 'Pages vues : ' + line(v.pages, P)
+    }
     let offset = 0
     const users = async () => {
       const { data, error } = await sb.rpc('admin_users', { p_search: $('#u-search').value.trim(), p_limit: 50, p_offset: offset })
@@ -424,11 +454,11 @@
     $('#u-next').addEventListener('click', () => { offset += 50; users() })
     $('#u-prev').addEventListener('click', () => { offset = Math.max(0, offset - 50); users() })
     $('#r-status').addEventListener('change', reports)
-    await ov(); await users(); await reports(); await settings(); await audit()
+    await ov(); await visits(); await users(); await reports(); await settings(); await audit()
     // live: accounts and plans refreshed every 15 s while this tab is shown (not while a menu is open or a search is typed)
     setInterval(() => {
       if (document.hidden || document.activeElement?.tagName === 'SELECT' || document.activeElement === $('#u-search')) return
-      ov().catch(() => {}); users().catch(() => {})
+      ov().catch(() => {}); visits().catch(() => {}); users().catch(() => {})
       $('#live').textContent = 'En direct · mis à jour à ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
     }, 15000)
   }
