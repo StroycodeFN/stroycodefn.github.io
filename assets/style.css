@@ -142,6 +142,10 @@ footer { border-top: 1px solid var(--line); margin-top: 40px; }
 .plan li { margin: 4px 0; }
 .plan .btn { text-align: center; }
 .plan.current { border-color: rgba(52, 211, 153, .6); }
+.plan.promo { border-color: rgba(167, 139, 250, .7); box-shadow: 0 0 0 1px rgba(167, 139, 250, .45), 0 20px 60px -20px rgba(139, 92, 246, .5); }
+.plan.promo .tag { background: linear-gradient(90deg, #8b5cf6, #ec4899); }
+.plan .was { margin-top: -4px; font-size: 14px; color: var(--muted); }
+.plan .was s { color: var(--muted); text-decoration-thickness: 2px; }
 .meter { height: 8px; border-radius: 999px; background: rgba(255, 255, 255, .08); overflow: hidden; margin-top: 8px; }
 .meter i { display: block; height: 100%; background: var(--accent); }
 .plans .panel + .panel { margin-top: 0; }

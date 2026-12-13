@@ -29,10 +29,13 @@
     <ol>
       <li>Lancez <b>Stroy-Setup.exe</b>. Windows peut afficher « Windows a protégé votre ordinateur » (installateur non signé par un certificat payant) : cliquez sur <b>Informations complémentaires</b> puis <b>Exécuter quand même</b>.</li>
       <li>Au premier lancement, Stroy installe Claude Code s'il manque (installateur officiel d'Anthropic).</li>
-      <li>Connectez Claude avec la méthode officielle (<b>claude auth login</b>, dans votre navigateur). Stroy ne vous demande jamais votre mot de passe Claude.</li>
+      <li>Connectez votre propre compte Claude : Stroy lance la connexion officielle de Claude Code, qui se termine sur la page d'Anthropic dans votre navigateur. Stroy ne vous demande jamais votre mot de passe Claude et ne garde aucun jeton.</li>
       <li>Connectez-vous à votre compte Stroy (le même que sur ce site) : Stroy vérifie votre plan.</li>
     </ol>
     <p class="small">Stroy utilise votre propre accès à Claude Code : votre consommation et votre facturation restent celles de votre compte Claude.</p>
+    <h2>Disques chiffrés (BitLocker)</h2>
+    <p>Stroy s'installe et fonctionne normalement sur un disque chiffré par BitLocker ou par le chiffrement de l'appareil Windows, sur C: comme sur un autre disque, dès que celui-ci est déverrouillé. Rien à désactiver : Stroy ne touche jamais au chiffrement. Vous pouvez choisir le dossier d'installation pendant l'installation.</p>
+    <p class="small">Si un projet se trouve sur un disque externe verrouillé ou débranché, Stroy vous le signale : déverrouillez-le dans l'Explorateur Windows puis réessayez.</p>
   </div>
 </section>
 </main>
