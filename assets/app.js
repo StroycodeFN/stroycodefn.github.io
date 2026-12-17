@@ -291,9 +291,7 @@
           if (p.plan === 'standard') $('#pl-detail').textContent = (p.cancel_at_period_end ? 'Résilié : accès jusqu\'au ' : 'Renouvellement le ') + fmtDate(p.period_end) + (p.status === 'past_due' ? ' · paiement en échec, mettez à jour votre carte' : '')
         } else if (p.plan === 'lifetime') $('#pl-detail').textContent = 'Offert : toutes les fonctions, sans limite de durée.'
         if (p.plan === 'lite') {
-          const used = Math.min(p.used_today || 0, 7200)
-          $('#pl-detail').textContent = `Aujourd'hui : ${Math.floor(used / 60)} min utilisées sur 120`
-          $('#pl-meter').classList.remove('hidden'); $('#pl-bar').style.width = Math.round((used / 7200) * 100) + '%'
+          $('#pl-detail').textContent = 'Toutes les fonctions, sans limite de temps (sauf le Playtester IA).'
           $('#pl-choose').textContent = 'Passer à Standard'; $('#pl-choose').classList.remove('hidden')
           if (p.stored_plan === 'standard') $('#pl-portal').classList.remove('hidden') // past invoices
         }
