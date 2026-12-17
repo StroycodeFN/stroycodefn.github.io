@@ -291,7 +291,7 @@
           if (p.plan === 'standard') $('#pl-detail').textContent = (p.cancel_at_period_end ? 'Résilié : accès jusqu\'au ' : 'Renouvellement le ') + fmtDate(p.period_end) + (p.status === 'past_due' ? ' · paiement en échec, mettez à jour votre carte' : '')
         } else if (p.plan === 'lifetime') $('#pl-detail').textContent = 'Offert : toutes les fonctions, sans limite de durée.'
         if (p.plan === 'lite') {
-          $('#pl-detail').textContent = 'Toutes les fonctions, sans limite de temps (sauf le Playtester IA).'
+          $('#pl-detail').textContent = 'Sans limite de temps (sauf Stroy Studio 2D et le Playtester IA).'
           $('#pl-choose').textContent = 'Passer à Standard'; $('#pl-choose').classList.remove('hidden')
           if (p.stored_plan === 'standard') $('#pl-portal').classList.remove('hidden') // past invoices
         }
