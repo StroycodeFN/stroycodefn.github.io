@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.github.com; base-uri 'self'; form-action 'self'; object-src 'none'; manifest-src 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="index,follow">
+<meta name="description" content="Les maps et les miniatures créées avec Stroy par les créateurs UEFN.">
+<meta name="theme-color" content="#05030c">
+<title>Galerie des créations — Stroy</title>
+<link rel="canonical" href="https://stroycodefn.github.io/galerie.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Stroy">
+<meta property="og:title" content="Galerie des créations — Stroy">
+<meta property="og:description" content="Les maps et les miniatures créées avec Stroy par les créateurs UEFN.">
+<meta property="og:url" content="https://stroycodefn.github.io/galerie.html">
+<meta property="og:image" content="https://stroycodefn.github.io/assets/logo-128.png">
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/u.css">
+</head>
+<body data-page="gallery">
+<main>
+<section class="hero u9"><h1><span class="grad">Créé avec Stroy</span></h1><p>Les maps et les miniatures partagées par les créateurs UEFN.</p>
+  <div class="row u8" id="g-filters" role="group" aria-label="Filtrer"><button class="btn btn-sm" type="button" data-kind="" aria-pressed="true">Tout</button><button class="btn btn-sm btn-ghost" type="button" data-kind="map" aria-pressed="false">Maps</button><button class="btn btn-sm btn-ghost" type="button" data-kind="miniature" aria-pressed="false">Miniatures</button><a class="btn btn-sm btn-ghost" href="#partager">Partager ma création</a></div></section>
+<section class="gallery" id="g-list" aria-live="polite"></section>
+<p class="msg u10" id="g-msg" role="status">Chargement…</p>
+<div class="row u8"><button class="btn btn-ghost hidden" id="g-more" type="button">Voir plus</button></div>
+<section class="narrow u16" id="partager">
+  <div class="panel hidden" id="s-signin"><h2>Partager ma création</h2><p class="sub">Connectez-vous à votre compte Stroy pour partager une map ou une miniature.</p><div class="row"><a class="btn" href="connexion.html?suite=galerie">Se connecter</a></div></div>
+  <form class="panel hidden" id="f-share" novalidate><h2>Partager ma création</h2><p class="sub">Elle sera visible par tout le monde, avec votre nom affiché, après vérification par l'équipe Stroy.</p>
+    <label for="c-kind">Type</label><select id="c-kind"><option value="map">Map</option><option value="miniature">Miniature</option></select>
+    <label for="c-title">Titre</label><input id="c-title" maxlength="80" required>
+    <label for="c-text">Description (facultatif)</label><textarea id="c-text" maxlength="400"></textarea>
+    <label for="c-code">Code de la map (facultatif)</label><input id="c-code" inputmode="numeric" placeholder="1234-5678-9012" maxlength="14">
+    <label for="c-image">Image (paysage, 16:9 de préférence)</label><input id="c-image" type="file" accept="image/png,image/jpeg,image/webp" required>
+    <img class="g-preview hidden" id="c-preview" alt="Aperçu de votre image">
+    <label class="small u13"><input id="c-rights" type="checkbox" class="u14"> <span>J'ai créé cette image ou j'ai le droit de la publier, et j'accepte les <a href="conditions.html">conditions d'utilisation</a>.</span></label>
+    <div class="row"><button class="btn" type="submit">Envoyer</button></div><p class="msg" id="c-msg" role="status" aria-live="polite"></p></form>
+  <div class="panel hidden" id="s-mine"><h2>Mes créations</h2><div class="table-wrap"><table><tbody id="mine-body"></tbody></table></div></div>
+  <p class="small u15">Un contenu vous pose problème ? <a href="support.html">Signalez-le</a> avec son titre.</p>
+</section>
+</main>
+<script src="assets/config.js"></script>
+<script src="assets/supabase.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

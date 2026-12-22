@@ -25,7 +25,7 @@
   const fmtDateTime = (d) => (d ? new Date(d).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : '—')
 
   // ───── layout (static markup only) ─────
-  const NAV = [['index.html', 'Accueil'], ['tarifs.html', 'Tarifs'], ['telecharger.html', 'Télécharger'], ['support.html', 'Support']]
+  const NAV = [['index.html', 'Accueil'], ['tarifs.html', 'Tarifs'], ['telecharger.html', 'Télécharger'], ['galerie.html', 'Galerie'], ['support.html', 'Support']]
   function layout() {
     document.body.prepend(h('div', { class: 'space', 'aria-hidden': 'true' }))
     const here = location.pathname.split('/').pop() || 'index.html'
@@ -73,6 +73,15 @@
     if (m.includes('same password') || m.includes('should be different')) return 'Choisissez un mot de passe différent de l\'actuel.'
     if (m.includes('sign-ups are closed') || m.includes('signups not allowed')) return 'Les inscriptions sont fermées pour le moment.'
     if (m.includes('expired') || m.includes('invalid') && m.includes('link')) return 'Ce lien a expiré ou a déjà été utilisé. Demandez-en un nouveau.'
+    if (m.includes('referral closed')) return 'Le parrainage est fermé pour le moment.'
+    if (m.includes('referral email')) return 'Vérifiez d\'abord votre adresse e-mail (lien reçu par mail).'
+    if (m.includes('referral used')) return 'Vous avez déjà utilisé un code de parrainage.'
+    if (m.includes('referral too late')) return 'Un code de parrainage s\'utilise dans les 14 jours après la création du compte.'
+    if (m.includes('referral self') || m.includes('referral loop')) return 'Ce code ne peut pas être utilisé avec votre compte.'
+    if (m.includes('referral unknown')) return 'Ce code de parrainage n\'existe pas.'
+    if (m.includes('gift already')) return 'Vous avez déjà le plan Standard : votre mois offert attend la fin de votre abonnement.'
+    if (m.includes('gallery closed')) return 'La galerie n\'accepte pas de création pour le moment.'
+    if (m.includes('too many creations')) return 'Limite atteinte : 5 créations par jour, 30 au total.'
     if (m.includes('forbidden') || m.includes('permission')) return 'Accès refusé.'
     if (m.includes('failed to fetch') || m.includes('network')) return 'Connexion impossible. Vérifiez votre accès à Internet.'
     return 'Une erreur est survenue. Réessayez.'
@@ -136,6 +145,79 @@
 
   pages.home = () => {}
 
+  // ───── gallery (public list, sharing when signed in, nothing visible before an admin accepts it) ─────
+  const KIND = { map: 'Map', miniature: 'Miniature' }
+  const okImage = (s) => (typeof s === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(s) ? s : 'assets/logo-128.png')
+  const card = (c, ...extra) => h('article', { class: 'panel' }, h('img', { src: okImage(c.image), alt: c.title, loading: 'lazy' }),
+    h('div', { class: 'g-body' }, h('h3', {}, c.title), c.description ? h('p', {}, c.description) : null,
+      h('div', { class: 'g-foot' }, `${KIND[c.kind] || ''} · par ${c.author || 'Anonyme'}${c.map_code ? ' · code ' + c.map_code : ''}`), ...extra))
+  /** 16:9 JPEG small enough for the database; the original file never leaves the browser. */
+  async function shrink(file) {
+    const b = await createImageBitmap(file)
+    const c = document.createElement('canvas'); c.width = 800; c.height = 450
+    const k = Math.max(c.width / b.width, c.height / b.height), g = c.getContext('2d')
+    g.fillStyle = '#0d0a18'; g.fillRect(0, 0, c.width, c.height)
+    g.drawImage(b, (c.width - b.width * k) / 2, (c.height - b.height * k) / 2, b.width * k, b.height * k); b.close()
+    for (const q of [0.85, 0.75, 0.65, 0.5, 0.35]) { const u = c.toDataURL('image/jpeg', q); if (u.length <= 200000) return u }
+    throw new Error('image')
+  }
+  pages.gallery = async () => {
+    const m = $('#g-msg'), list = $('#g-list'), more = $('#g-more')
+    if (!sb) return say(m, 'La galerie n\'est pas encore en ligne. Réessayez bientôt.')
+    let kind = null, last = null, turn = 0
+    const load = async (reset) => {
+      const my = ++turn
+      if (reset) { last = null; list.replaceChildren(); more.classList.add('hidden'); say(m, 'Chargement…') }
+      const { data, error } = await sb.rpc('gallery', { p_before: last, p_kind: kind })
+      if (my !== turn) return // another filter was chosen meanwhile
+      if (error) return say(m, 'La galerie n\'est pas disponible pour le moment.', 'err')
+      list.append(...data.map((c) => card(c)))
+      if (data.length) last = data[data.length - 1].id
+      more.classList.toggle('hidden', data.length < 12)
+      say(m, list.children.length ? '' : 'Aucune création pour le moment. Soyez le premier à partager la vôtre !')
+    }
+    $$('#g-filters button').forEach((b) => b.addEventListener('click', () => {
+      kind = b.dataset.kind || null
+      $$('#g-filters button').forEach((x) => { x.setAttribute('aria-pressed', String(x === b)); x.classList.toggle('btn-ghost', x !== b) })
+      load(true)
+    }))
+    more.addEventListener('click', () => busy(more, () => load(false)))
+    load(true)
+
+    if (!(await session())) return $('#s-signin').classList.remove('hidden')
+    const f = $('#f-share'), cm = $('#c-msg'); f.classList.remove('hidden')
+    const mine = async () => {
+      const { data } = await sb.rpc('my_creations')
+      const T = { pending: ['en vérification', ''], approved: ['publiée', ' green'], rejected: ['refusée', ' red'] }
+      $('#s-mine').classList.toggle('hidden', !(data && data.length))
+      $('#mine-body').replaceChildren(...(data || []).map((c) => h('tr', {}, h('td', { class: 'wrap' }, c.title), h('td', {}, h('span', { class: 'pill' + T[c.status][1] }, T[c.status][0])),
+        h('td', {}, h('button', { class: 'btn btn-sm btn-ghost', type: 'button', onclick: async (e) => {
+          if (!confirm(`Supprimer « ${c.title} » de la galerie ?`)) return
+          e.target.disabled = true
+          const { error } = await sb.rpc('delete_my_creation', { p_id: c.id }); if (error) say(cm, fr(error), 'err')
+          mine(); load(true)
+        } }, 'Supprimer')))))
+    }
+    mine()
+    let image = null
+    $('#c-image').addEventListener('change', async (e) => {
+      const file = e.target.files[0]; image = null; $('#c-preview').classList.add('hidden')
+      if (!file) return
+      try { image = await shrink(file); $('#c-preview').src = image; $('#c-preview').classList.remove('hidden'); say(cm, '') } catch { say(cm, 'Cette image ne peut pas être lue. Choisissez un PNG, un JPEG ou un WebP.', 'err') }
+    })
+    f.addEventListener('submit', (e) => { e.preventDefault(); busy($('button', f), async () => {
+      const title = $('#c-title').value.trim(), d = $('#c-code').value.replace(/\D/g, '')
+      if (title.length < 3) return say(cm, 'Donnez un titre d\'au moins 3 lettres.', 'err')
+      if (d && d.length !== 12) return say(cm, 'Le code d\'une map a 12 chiffres, par exemple 1234-5678-9012.', 'err')
+      if (!image) return say(cm, 'Choisissez une image.', 'err')
+      if (!$('#c-rights').checked) return say(cm, 'Confirmez que vous avez le droit de publier cette image.', 'err')
+      say(cm, 'Envoi…')
+      const { error } = await sb.rpc('share_creation', { p_kind: $('#c-kind').value, p_title: title, p_description: $('#c-text').value.trim(), p_map_code: d ? d.replace(/(\d{4})(?=\d)/g, '$1-') : null, p_image: image })
+      if (error) return say(cm, fr(error), 'err')
+      f.reset(); image = null; $('#c-preview').classList.add('hidden'); say(cm, 'Merci ! Votre création sera visible après vérification.', 'ok'); mine()
+    }) })
+  }
+
   pages.download = async () => {
     const btn = $('#dl-btn'), info = $('#dl-info')
     // a plan is required: signed-out -> sign in, no plan -> pricing
@@ -162,6 +244,7 @@
   const next = () => {
     const q = new URLSearchParams(location.search), s = q.get('suite'), pl = q.get('plan')
     if (s === 'admin') return 'admin.html'
+    if (s === 'galerie') return 'galerie.html#partager'
     if (s === 'telecharger') return 'telecharger.html'
     if (s === 'tarifs') return 'tarifs.html' + (/^(lite|standard|annual)$/.test(pl || '') ? '?plan=' + pl : '')
     return 'compte.html'
@@ -172,7 +255,8 @@
     if (!sb) { $$('[data-buy]').forEach((b) => (b.disabled = true)); return say(m, 'Le paiement n\'est pas encore ouvert. Réessayez bientôt.', 'err') }
     const s = await session()
     let current = null
-    if (s) { try { current = (await myPlan()).plan } catch {} }
+    // during a free referral month, Standard can still be bought
+    if (s) { try { const p = await myPlan(); current = p.gift_until ? 'lite' : p.plan } catch {} }
     $$('[data-buy]').forEach((b) => {
       const k = b.dataset.buy
       if (k === 'lite') { // free: an account is enough
@@ -201,6 +285,9 @@
     const show = (which) => { tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === which))); fIn.classList.toggle('hidden', which !== 'in'); fUp.classList.toggle('hidden', which !== 'up') }
     tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.tab)))
     if (location.hash === '#inscription') show('up')
+    // referral link: the code follows the new account (no cookie, no storage) and is proposed in Mon compte
+    const refCode = ((new URLSearchParams(location.search).get('parrain') || '').toUpperCase().match(/^[A-Z0-9]{8}$/) || [])[0]
+    if (refCode) say($('#up-msg'), 'Code de parrainage ' + refCode + ' : après avoir vérifié votre adresse, validez-le dans Mon compte pour recevoir votre mois offert.', 'ok')
     fIn.addEventListener('submit', (e) => { e.preventDefault(); const m = $('#in-msg'); busy(e.submitter || $('button', fIn), async () => {
       say(m, 'Connexion…')
       const { error } = await sb.auth.signInWithPassword({ email: $('#in-email').value.trim(), password: $('#in-pass').value })
@@ -216,7 +303,7 @@
       if (st && st.signups_open === false) return say(m, 'Les inscriptions sont fermées pour le moment.', 'err')
       say(m, 'Création du compte…')
       const { error } = await sb.auth.signUp({ email: $('#up-email').value.trim(), password: pass,
-        options: { emailRedirectTo: base + 'verifier.html', data: { display_name: $('#up-name').value.trim().slice(0, 60) } } })
+        options: { emailRedirectTo: base + 'verifier.html', data: { display_name: $('#up-name').value.trim().slice(0, 60), ...(refCode ? { parrain: refCode } : {}) } } })
       if (error) return say(m, fr(error), 'err')
       fUp.reset()
       say(m, 'Compte créé. Ouvrez le lien reçu par e-mail pour vérifier votre adresse, puis connectez-vous.', 'ok')
@@ -286,7 +373,10 @@
       } else {
         $('#pl-name').textContent = 'Plan ' + PLAN_NAME[p.plan]
         $('#pl-dl').classList.remove('hidden')
-        if (p.plan === 'standard') {
+        if (p.gift_until) {
+          $('#pl-detail').textContent = 'Mois offert par le parrainage, jusqu\'au ' + fmtDate(p.gift_until) + '. Aucun paiement, aucun renouvellement.'
+          $('#pl-choose').textContent = 'S\'abonner'; $('#pl-choose').classList.remove('hidden')
+        } else if (p.plan === 'standard') {
           $('#pl-portal').classList.remove('hidden')
           if (p.plan === 'standard') $('#pl-detail').textContent = (p.cancel_at_period_end ? 'Résilié : accès jusqu\'au ' : 'Renouvellement le ') + fmtDate(p.period_end) + (p.status === 'past_due' ? ' · paiement en échec, mettez à jour votre carte' : '')
         } else if (p.plan === 'lifetime') $('#pl-detail').textContent = 'Offert : toutes les fonctions, sans limite de durée.'
@@ -298,6 +388,33 @@
       }
       $('#pl-portal').addEventListener('click', (e) => busy(e.target, async () => { say(pm, 'Ouverture du portail sécurisé…'); try { await billing({ action: 'portal' }) } catch (er) { say(pm, er.message, 'err') } }))
     })()
+
+    // referral (hidden while the service does not know it)
+    const referral = async () => {
+      const { data: r, error } = await sb.rpc('my_referral'), rm = $('#ref-msg')
+      if (error || !r || (!r.open && !r.months && !r.active_until)) return $('#ref-box').classList.add('hidden')
+      $('#ref-box').classList.remove('hidden'); $('#ref-share').classList.toggle('hidden', !r.open)
+      $('#ref-link').value = base + 'connexion.html?parrain=' + r.code + '#inscription'
+      $('#ref-count').textContent = `Personnes invitées : ${r.invited} · mois gagnés grâce à elles : ${r.rewarded}`
+      $('#ref-enter').classList.toggle('hidden', !(r.open && r.can_enter_code))
+      const meant = String(user.user_metadata?.parrain || ''); if (/^[A-Z0-9]{8}$/.test(meant) && !$('#ref-code').value) $('#ref-code').value = meant
+      $('#ref-months').classList.toggle('hidden', !r.months)
+      $('#ref-have').textContent = r.months > 1 ? `Vous avez ${r.months} mois de Standard offerts.` : 'Vous avez 1 mois de Standard offert.'
+      return rm
+    }
+    referral().catch(() => {})
+    $('#ref-copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('#ref-link').value); say($('#ref-msg'), 'Lien copié.', 'ok') } catch { $('#ref-link').select() } })
+    $('#ref-use').addEventListener('click', (e) => busy(e.target, async () => {
+      const { error } = await sb.rpc('use_referral', { p_code: $('#ref-code').value })
+      if (error) return say($('#ref-msg'), fr(error), 'err')
+      await referral(); say($('#ref-msg'), 'Code accepté : votre mois offert vous attend.', 'ok')
+    }))
+    $('#ref-start').addEventListener('click', (e) => busy(e.target, async () => {
+      const { data, error } = await sb.rpc('start_gift_month')
+      if (error) return say($('#ref-msg'), fr(error), 'err')
+      await referral(); $('#pl-name').textContent = 'Plan Standard'; $('#pl-detail').textContent = 'Mois offert par le parrainage, jusqu\'au ' + fmtDate(data) + '.'
+      say($('#ref-msg'), 'C\'est parti : Standard jusqu\'au ' + fmtDate(data) + '. Dans Stroy, il s\'active tout seul en quelques minutes.', 'ok')
+    }))
 
     // re-check the current password before sensitive changes
     const recheck = async (pass) => !(await sb.auth.signInWithPassword({ email: user.email, password: pass })).error
@@ -381,7 +498,7 @@
       const none = !v.views_30d
       $('#visit-bars').classList.toggle('hidden', none); $('#visits-empty').classList.toggle('hidden', !none)
       const F = { direct: 'Accès direct', google: 'Google', search: 'Autres moteurs', social: 'Réseaux sociaux', other: 'Autres sites' }
-      const P = { index: 'Accueil', tarifs: 'Tarifs', telecharger: 'Télécharger', support: 'Support', connexion: 'Connexion', compte: 'Mon compte', conditions: 'Conditions', confidentialite: 'Confidentialité', reinitialiser: 'Mot de passe oublié', verifier: 'Vérification e-mail' }
+      const P = { index: 'Accueil', galerie: 'Galerie', tarifs: 'Tarifs', telecharger: 'Télécharger', support: 'Support', connexion: 'Connexion', compte: 'Mon compte', conditions: 'Conditions', confidentialite: 'Confidentialité', reinitialiser: 'Mot de passe oublié', verifier: 'Vérification e-mail' }
       const line = (o, names) => Object.entries(o || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${names[k] || k} ${n}`).join(' · ')
       $('#visit-from').textContent = none ? '' : 'Provenance : ' + line(v.from, F)
       $('#visit-pages').textContent = none ? '' : 'Pages vues : ' + line(v.pages, P)
@@ -427,14 +544,26 @@
         h('td', {}, h('button', { class: 'btn btn-sm btn-ghost', onclick: async () => { await sb.rpc('admin_set_report_status', { p_id: r.id, p_status: r.status === 'open' ? 'closed' : 'open' }); reports(); ov(); audit() } }, r.status === 'open' ? 'Clore' : 'Rouvrir')))))
       $('#rep-empty').classList.toggle('hidden', data.length > 0)
     }
+    const creations = async () => {
+      const { data, error } = await sb.rpc('admin_creations', { p_status: $('#cr-status').value })
+      if (error) return $('#cr-panel').classList.add('hidden') // service not updated yet
+      const set = (c, p_status, label, cls) => h('button', { class: 'btn btn-sm ' + cls, type: 'button', onclick: async (e) => {
+        e.target.disabled = true; const { error } = await sb.rpc('admin_set_creation', { p_id: c.id, p_status })
+        if (error) say($('#cr-msg'), fr(error), 'err'); creations(); audit()
+      } }, label)
+      $('#cr-list').replaceChildren(...data.map((c) => card(c, h('p', {}, c.email), h('div', { class: 'row' }, c.status !== 'approved' ? set(c, 'approved', 'Publier', '') : null, c.status !== 'rejected' ? set(c, 'rejected', 'Refuser', 'btn-ghost') : null))))
+      $('#cr-empty').classList.toggle('hidden', data.length > 0)
+    }
+    $('#cr-status').addEventListener('change', creations)
     const audit = async () => {
       const { data } = await sb.rpc('admin_audit_log', { p_limit: 50 })
-      const T = { gift_plan: 'plan offert ou retiré', plans: 'plans consultés', overview: 'statistiques consultées', list_users: 'comptes consultés', suspend: 'compte suspendu', reactivate: 'compte réactivé', list_reports: 'rapports consultés', report_status: 'rapport modifié', setting: 'réglage modifié' }
+      const T = { creation: 'création vérifiée', gift_plan: 'plan offert ou retiré', plans: 'plans consultés', overview: 'statistiques consultées', list_users: 'comptes consultés', suspend: 'compte suspendu', reactivate: 'compte réactivé', list_reports: 'rapports consultés', report_status: 'rapport modifié', setting: 'réglage modifié' }
       $('#au-body').replaceChildren(...(data || []).map((a) => h('tr', {}, h('td', {}, fmtDateTime(a.at)), h('td', {}, a.admin_email || '—'), h('td', {}, T[a.action] || a.action), h('td', { class: 'wrap' }, a.target || ''))))
     }
     const settings = async () => {
       const { data } = await sb.rpc('public_settings')
       $('#st-signups').checked = data?.signups_open !== false
+      $('#st-gallery').checked = data?.gallery_open !== false; $('#st-referral').checked = data?.referral_open !== false
       $('#st-maint').value = data?.maintenance_message || ''
       $('#st-support').value = data?.support_email || ''
       $('#st-latest').value = data?.latest_version || ''
@@ -442,7 +571,7 @@
     $('#f-settings').addEventListener('submit', (e) => { e.preventDefault(); const m = $('#st-msg'); busy($('button', e.target), async () => {
       const mail = $('#st-support').value.trim()
       if (mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) return say(m, 'Adresse de support invalide.', 'err')
-      for (const [k, v] of [['signups_open', $('#st-signups').checked], ['maintenance_message', $('#st-maint').value.trim().slice(0, 300)], ['support_email', mail], ['latest_version', $('#st-latest').value.trim().slice(0, 20)]]) {
+      for (const [k, v] of [['signups_open', $('#st-signups').checked], ['gallery_open', $('#st-gallery').checked], ['referral_open', $('#st-referral').checked], ['maintenance_message', $('#st-maint').value.trim().slice(0, 300)], ['support_email', mail], ['latest_version', $('#st-latest').value.trim().slice(0, 20)]]) {
         const { error } = await sb.rpc('admin_set_setting', { p_key: k, p_value: v })
         if (error) return say(m, fr(error), 'err')
       }
@@ -452,7 +581,7 @@
     $('#u-next').addEventListener('click', () => { offset += 50; users() })
     $('#u-prev').addEventListener('click', () => { offset = Math.max(0, offset - 50); users() })
     $('#r-status').addEventListener('change', reports)
-    await ov(); await visits(); await users(); await reports(); await settings(); await audit()
+    await ov(); await visits(); await users(); await reports(); await creations(); await settings(); await audit()
     // live: accounts and plans refreshed every 15 s while this tab is shown (not while a menu is open or a search is typed)
     setInterval(() => {
       if (document.hidden || document.activeElement?.tagName === 'SELECT' || document.activeElement === $('#u-search')) return

@@ -158,3 +158,17 @@ main > .msg { text-align: center; }
 .nav-links a:not(.btn) { padding: 6px 10px; margin: 0 -10px; border-radius: 8px; transition: color .2s, background .2s; }
 .nav-links a:not(.btn):hover { background: rgba(255, 255, 255, .12); }
 @media (max-width: 760px) { .nav-links a:not(.btn) { margin: 0; padding: 12px 8px; } }
+
+/* the account button of the menu keeps its white text (the menu's link colour won over it) */
+.nav-links a.btn { color: #fff; }
+
+/* gallery of creations */
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 16px; margin: 32px 0 16px; }
+.gallery .panel { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.gallery .panel + .panel { margin-top: 0; }
+.gallery img, .g-preview { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #0d0a18; }
+.g-preview { margin-top: 12px; border-radius: 12px; }
+.gallery .g-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.gallery h3 { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
+.gallery p { margin: 0; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+.gallery .g-foot { margin-top: auto; padding-top: 6px; font-size: 13px; color: var(--muted); }

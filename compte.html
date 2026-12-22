@@ -22,6 +22,11 @@
     <div class="meter hidden" id="pl-meter"><i id="pl-bar"></i></div>
     <div class="row"><a class="btn hidden" id="pl-choose" href="tarifs.html">Choisir un plan</a><button class="btn btn-ghost hidden" id="pl-portal" type="button">Gérer mon abonnement</button><a class="btn btn-ghost hidden" id="pl-dl" href="telecharger.html">Télécharger Stroy</a></div>
     <p class="msg" id="pl-msg" role="status" aria-live="polite"></p></div>
+  <div class="panel hidden" id="ref-box"><h2>Parrainage</h2><p class="sub">Invitez un créateur : un mois de Standard offert pour lui, et un pour vous quand il aura utilisé Stroy 3 jours différents (12 mois offerts par an au plus).</p>
+    <div id="ref-share"><label for="ref-link">Votre lien</label><input id="ref-link" readonly><div class="row"><button class="btn btn-ghost btn-sm" id="ref-copy" type="button">Copier le lien</button></div><p class="small" id="ref-count"></p></div>
+    <div class="hidden" id="ref-enter"><label for="ref-code">J'ai été invité : code de parrainage</label><input id="ref-code" maxlength="12" autocomplete="off"><div class="row"><button class="btn btn-ghost btn-sm" id="ref-use" type="button">Valider le code</button></div></div>
+    <div class="hidden" id="ref-months"><p id="ref-have"></p><div class="row"><button class="btn" id="ref-start" type="button">Commencer mon mois offert</button></div></div>
+    <p class="msg" id="ref-msg" role="status" aria-live="polite"></p></div>
   <form class="panel" id="f-profile" novalidate><h2>Profil</h2>
     <label for="p-name">Nom affiché</label><input id="p-name" maxlength="60" autocomplete="nickname">
     <label for="p-bio">À propos</label><textarea id="p-bio" maxlength="500"></textarea>

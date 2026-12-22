@@ -33,8 +33,12 @@
       <div class="table-wrap"><table><thead><tr><th>E-mail</th><th>Nom</th><th>Inscription</th><th>Adresse</th><th>Version</th><th>Plan</th><th>Vu le</th><th>État</th><th></th></tr></thead><tbody id="u-body"></tbody></table></div><p class="msg" id="u-msg"></p></div>
     <div class="panel"><h2>Rapports techniques</h2><div class="row u24"><select id="r-status" aria-label="Filtrer les rapports" class="u26"><option value="open">Ouverts</option><option value="closed">Clos</option><option value="">Tous</option></select></div>
       <div class="table-wrap"><table><thead><tr><th>Date</th><th>Compte</th><th>Version</th><th>Type</th><th>Message</th><th></th></tr></thead><tbody id="rep-body"></tbody></table></div><p class="small hidden" id="rep-empty">Aucun rapport.</p><p class="msg" id="rep-msg"></p></div>
+    <div class="panel" id="cr-panel"><h2>Galerie : créations à vérifier</h2><p class="sub">Refusez les logos ou personnages officiels, les images volées et tout contenu choquant.</p><div class="row u24"><select id="cr-status" aria-label="Filtrer les créations" class="u26"><option value="pending">À vérifier</option><option value="approved">Publiées</option><option value="rejected">Refusées</option></select></div>
+      <div class="gallery" id="cr-list"></div><p class="small hidden" id="cr-empty">Aucune création.</p><p class="msg" id="cr-msg"></p></div>
     <form class="panel" id="f-settings" novalidate><h2>Réglages</h2>
       <label class="small u27"><input id="st-signups" type="checkbox" class="u28"> Inscriptions ouvertes</label>
+      <label class="small u27"><input id="st-gallery" type="checkbox" class="u28"> Envoi de créations dans la galerie ouvert</label>
+      <label class="small u27"><input id="st-referral" type="checkbox" class="u28"> Parrainage ouvert</label>
       <label for="st-maint">Message affiché sur le site (vide = aucun)</label><input id="st-maint" maxlength="300">
       <label for="st-support">E-mail de support affiché</label><input id="st-support" type="email">
       <label for="st-latest">Dernière version annoncée</label><input id="st-latest" maxlength="20">
