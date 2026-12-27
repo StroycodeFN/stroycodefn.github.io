@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://stroycodefn.github.io/</loc></url>
-  <url><loc>https://stroycodefn.github.io/tarifs.html</loc></url>
-  <url><loc>https://stroycodefn.github.io/telecharger.html</loc></url>
-  <url><loc>https://stroycodefn.github.io/support.html</loc></url>
-  <url><loc>https://stroycodefn.github.io/conditions.html</loc></url>
-  <url><loc>https://stroycodefn.github.io/confidentialite.html</loc></url>
+  <url><loc>https://stroycodefn.github.io/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://stroycodefn.github.io/telecharger.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://stroycodefn.github.io/tarifs.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://stroycodefn.github.io/galerie.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://stroycodefn.github.io/support.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://stroycodefn.github.io/conditions.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://stroycodefn.github.io/confidentialite.html</loc><lastmod>2026-12-27</lastmod></url>
 </urlset>
