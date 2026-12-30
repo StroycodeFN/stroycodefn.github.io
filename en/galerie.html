@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.github.com; base-uri 'self'; form-action 'self'; object-src 'none'; manifest-src 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="index,follow">
+<meta name="description" content="The maps and thumbnails made with Stroy by UEFN creators.">
+<meta name="theme-color" content="#05030c">
+<title>Creations gallery — Stroy Code FN</title>
+<link rel="canonical" href="https://stroycodefn.github.io/en/galerie.html">
+<link rel="alternate" hreflang="fr" href="https://stroycodefn.github.io/galerie.html">
+<link rel="alternate" hreflang="en" href="https://stroycodefn.github.io/en/galerie.html">
+<link rel="alternate" hreflang="es" href="https://stroycodefn.github.io/es/galerie.html">
+<link rel="alternate" hreflang="pt" href="https://stroycodefn.github.io/pt/galerie.html">
+<link rel="alternate" hreflang="de" href="https://stroycodefn.github.io/de/galerie.html">
+<link rel="alternate" hreflang="x-default" href="https://stroycodefn.github.io/galerie.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Stroy">
+<meta property="og:title" content="Creations gallery — Stroy Code FN">
+<meta property="og:description" content="The maps and thumbnails made with Stroy by UEFN creators.">
+<meta property="og:url" content="https://stroycodefn.github.io/en/galerie.html">
+<meta property="og:image" content="https://stroycodefn.github.io/assets/logo-128.png">
+<script src="../assets/lang.js"></script>
+<link rel="icon" href="../favicon.ico">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/u.css">
+</head>
+<body data-page="gallery">
+<main>
+<section class="hero u9"><h1><span class="grad">Made with Stroy</span></h1><p>The maps and thumbnails shared by UEFN creators.</p>
+  <div class="row u8" id="g-filters" role="group" aria-label="Filter"><button class="btn btn-sm" type="button" data-kind="" aria-pressed="true">All</button><button class="btn btn-sm btn-ghost" type="button" data-kind="map" aria-pressed="false">Maps</button><button class="btn btn-sm btn-ghost" type="button" data-kind="miniature" aria-pressed="false">Thumbnails</button><a class="btn btn-sm btn-ghost" href="#partager">Share my creation</a></div></section>
+<section class="gallery" id="g-list" aria-live="polite"></section>
+<p class="msg u10" id="g-msg" role="status">Loading…</p>
+<div class="row u8"><button class="btn btn-ghost hidden" id="g-more" type="button">Show more</button></div>
+<section class="narrow u16" id="partager">
+  <div class="panel hidden" id="s-signin"><h2>Share my creation</h2><p class="sub">Sign in to your Stroy account to share a map or a thumbnail.</p><div class="row"><a class="btn" href="connexion.html?suite=galerie">Sign in</a></div></div>
+  <form class="panel hidden" id="f-share" novalidate><h2>Share my creation</h2><p class="sub">Everyone will be able to see it, with your display name, once the Stroy team has checked it.</p>
+    <label for="c-kind">Type</label><select id="c-kind"><option value="map">Map</option><option value="miniature">Thumbnail</option></select>
+    <label for="c-title">Title</label><input id="c-title" maxlength="80" required>
+    <label for="c-text">Description (optional)</label><textarea id="c-text" maxlength="400"></textarea>
+    <label for="c-code">Map code (optional)</label><input id="c-code" inputmode="numeric" placeholder="1234-5678-9012" maxlength="14">
+    <label for="c-image">Image (landscape, 16:9 preferred)</label><input id="c-image" type="file" accept="image/png,image/jpeg,image/webp" required>
+    <img class="g-preview hidden" id="c-preview" alt="Preview of your image">
+    <label class="small u13"><input id="c-rights" type="checkbox" class="u14"> <span>I made this image or I have the right to publish it, and I accept the <a href="conditions.html">terms of use</a>.</span></label>
+    <div class="row"><button class="btn" type="submit">Send</button></div><p class="msg" id="c-msg" role="status" aria-live="polite"></p></form>
+  <div class="panel hidden" id="s-mine"><h2>My creations</h2><div class="table-wrap"><table><tbody id="mine-body"></tbody></table></div></div>
+  <p class="small u15">Is something here a problem? <a href="support.html">Report it</a> with its title.</p>
+</section>
+</main>
+<script src="../assets/config.js"></script>
+<script src="../assets/supabase.js"></script>
+<script src="../assets/lang-en.js"></script>
+<script src="../assets/app.js"></script>
+</body>
+</html>

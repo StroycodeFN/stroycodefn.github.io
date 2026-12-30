@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.github.com; base-uri 'self'; form-action 'self'; object-src 'none'; manifest-src 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="index,follow">
+<meta name="description" content="Precisa de ajuda com o Stroy, o aplicativo Windows para Claude Code? Respostas para os problemas comuns.">
+<meta name="theme-color" content="#05030c">
+<title>Suporte e ajuda — Stroy Code FN</title>
+<link rel="canonical" href="https://stroycodefn.github.io/pt/support.html">
+<link rel="alternate" hreflang="fr" href="https://stroycodefn.github.io/support.html">
+<link rel="alternate" hreflang="en" href="https://stroycodefn.github.io/en/support.html">
+<link rel="alternate" hreflang="es" href="https://stroycodefn.github.io/es/support.html">
+<link rel="alternate" hreflang="pt" href="https://stroycodefn.github.io/pt/support.html">
+<link rel="alternate" hreflang="de" href="https://stroycodefn.github.io/de/support.html">
+<link rel="alternate" hreflang="x-default" href="https://stroycodefn.github.io/support.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Stroy">
+<meta property="og:title" content="Suporte e ajuda — Stroy Code FN">
+<meta property="og:description" content="Precisa de ajuda com o Stroy, o aplicativo Windows para Claude Code? Respostas para os problemas comuns.">
+<meta property="og:url" content="https://stroycodefn.github.io/pt/support.html">
+<meta property="og:image" content="https://stroycodefn.github.io/assets/logo-128.png">
+<script src="../assets/lang.js"></script>
+<link rel="icon" href="../favicon.ico">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/u.css">
+</head>
+<body data-page="support">
+<main>
+<section class="prose-page">
+  <h1>Suporte</h1>
+  <p>Uma dúvida, um problema? Comece por estas respostas.</p>
+  <h2>O Stroy não encontra o Claude Code</h2><p>Reinicie o Stroy: ele reinstala o Claude Code com o instalador oficial. Depois verifique a sua conexão com a Internet.</p>
+  <h2>“O Windows protegeu o computador”</h2><p>O instalador não tem um certificado de assinatura pago. Clique em “Mais informações” e depois em “Executar assim mesmo”. Já as atualizações são assinadas e verificadas pelo Stroy.</p>
+  <h2>Minha conta Claude</h2><p>No Stroy: Configurações > Conta Claude. Lá você vê a conta conectada e pode verificar a conexão, sair ou entrar de novo (por exemplo, se o login expirou). A sua conta Claude é independente da sua conta Stroy.</p>
+  <h2>Stroy em um disco criptografado</h2><p>O BitLocker e a criptografia de dispositivo do Windows são compatíveis: desbloqueie o disco e o Stroy funciona normalmente. Se o Stroy indicar que um disco não está disponível, ele está bloqueado ou desconectado: desbloqueie-o no Explorador de Arquivos do Windows.</p>
+  <h2>Meu consumo do Claude</h2><p>O Stroy usa o seu próprio acesso ao Claude Code. O medidor do Stroy mostra os limites oficiais da sua conta Claude, cobrada à parte pela Anthropic.</p>
+  <h2>Minha assinatura do Stroy</h2><p>Mudar de plano, atualizar o cartão, baixar uma fatura ou cancelar: <a href="compte.html">Minha conta</a> > Gerenciar minha assinatura.</p>
+  <h2>Esqueci a minha senha do Stroy</h2><p><a href="reinitialiser.html">Redefina aqui</a>. Ninguém, nem mesmo a equipe do Stroy, pode ler a sua senha.</p>
+  <p class="hidden" id="s-contact">Contato: <a id="s-mail" href="#"></a></p>
+  <div class="panel u29"><h2>Relatar um problema técnico</h2>
+    <p class="sub" id="r-signin"><a href="connexion.html">Entre na sua conta</a> para enviar um relatório.</p>
+    <form id="f-report" class="hidden" novalidate>
+      <label for="r-kind">Tipo</label><select id="r-kind"><option value="bug">Bug</option><option value="crash">Travamento</option><option value="other">Outro</option></select>
+      <label for="r-version">Versão do Stroy (opcional)</label><input id="r-version" placeholder="0.5.1" maxlength="20">
+      <label for="r-text">Descrição</label><textarea id="r-text" maxlength="2000" required></textarea>
+      <p class="hint">Não coloque senhas, chaves nem conteúdo privado das suas conversas.</p>
+      <div class="row"><button class="btn" type="submit">Enviar</button></div><p class="msg" id="r-msg" role="status" aria-live="polite"></p>
+    </form></div>
+</section>
+</main>
+<script src="../assets/config.js"></script>
+<script src="../assets/supabase.js"></script>
+<script src="../assets/lang-pt.js"></script>
+<script src="../assets/app.js"></script>
+</body>
+</html>

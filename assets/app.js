@@ -4,9 +4,16 @@
 // textContent (no HTML from data), so nothing typed by a user can run as code here.
 'use strict'
 ;(function () {
+  const L = window.STROY_LANG || { here: 'fr', list: ['fr'], from: 'direct' }
+  if (L.moved) return // the visitor is being sent to the page in their language (lang.js)
   const C = window.STROY_CONFIG || {}
+  // French is written here; the other languages come from assets/lang-<lang>.js (web/tools/i18n.cjs)
+  const t = (s, ...v) => ((window.STROY_T || {})[s] ?? s).replace(/\{(\d)\}/g, (_, i) => String(v[i]))
+  const LOCALE = { fr: 'fr-FR', en: 'en-US', es: 'es-ES', pt: 'pt-BR', de: 'de-DE' }[L.here]
   const page = document.body.dataset.page
-  const base = new URL('.', location.href).href // works at the domain root and under /repo/ on GitHub Pages
+  const base = new URL('.', document.baseURI).href // works at the domain root and under /repo/ on GitHub Pages
+  const root = document.querySelector('script[src^="/assets/"]') ? location.origin + '/' : L.here === 'fr' ? base : new URL('..', base).href // French pages, assets, links sent by e-mail
+  const LOGO = root + 'assets/logo-128.png'
   const $ = (s, r = document) => r.querySelector(s)
   const $$ = (s, r = document) => [...r.querySelectorAll(s)]
   const h = (tag, attrs = {}, ...kids) => {
@@ -20,28 +27,33 @@
     for (const k of kids.flat()) if (k != null && k !== false) e.append(k instanceof Node ? k : String(k))
     return e
   }
-  const say = (el, text, kind) => { if (!el) return; el.textContent = text || ''; el.className = 'msg' + (kind ? ' ' + kind : '') }
-  const fmtDate = (d) => (d ? new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '—')
-  const fmtDateTime = (d) => (d ? new Date(d).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : '—')
+  const say = (el, text, kind) => { if (!el) return; el.textContent = text ? t(text) : ''; el.className = 'msg' + (kind ? ' ' + kind : '') }
+  const fmtDate = (d) => (d ? new Date(d).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' }) : '—')
+  const fmtDateTime = (d) => (d ? new Date(d).toLocaleString(LOCALE, { dateStyle: 'short', timeStyle: 'short' }) : '—')
 
   // ───── layout (static markup only) ─────
   const NAV = [['index.html', 'Accueil'], ['tarifs.html', 'Tarifs'], ['telecharger.html', 'Télécharger'], ['galerie.html', 'Galerie'], ['support.html', 'Support']]
   function layout() {
     document.body.prepend(h('div', { class: 'space', 'aria-hidden': 'true' }))
     const here = location.pathname.split('/').pop() || 'index.html'
-    const links = h('nav', { class: 'nav-links', id: 'nav-links', 'aria-label': 'Navigation principale' },
-      NAV.map(([href, t]) => h('a', { href, 'aria-current': here === href ? 'page' : false }, t)),
-      h('a', { href: 'admin.html', id: 'nav-admin', class: 'hidden' }, 'Administration'),
-      h('a', { href: 'compte.html', id: 'nav-account', class: 'btn btn-sm' }, 'Se connecter'))
+    const links = h('nav', { class: 'nav-links', id: 'nav-links', 'aria-label': t('Navigation principale') },
+      NAV.map(([href, label]) => h('a', { href, 'aria-current': here === href ? 'page' : false }, t(label))),
+      h('a', { href: root + 'admin.html', id: 'nav-admin', class: 'hidden' }, 'Administration'),
+      h('a', { href: 'compte.html', id: 'nav-account', class: 'btn btn-sm' }, t('Se connecter')),
+      page === 'admin' ? null : h('select', { class: 'nav-lang', 'aria-label': t('Langue du site'), onchange: (e) => {
+        try { localStorage.setItem('stroy-lang', e.target.value) } catch {}
+        const to = e.target.value === 'fr' ? '' : e.target.value + '/'
+        location.assign(root + to + (here === 'index.html' ? '' : here) + location.search + location.hash)
+      } }, L.list.map((l) => h('option', { value: l, selected: l === L.here }, { fr: 'Français', en: 'English', es: 'Español', pt: 'Português', de: 'Deutsch' }[l]))))
     const btn = h('button', { class: 'menu-btn', 'aria-label': 'Menu', 'aria-expanded': 'false', 'aria-controls': 'nav-links',
       onclick: () => { const o = links.classList.toggle('open'); btn.setAttribute('aria-expanded', String(o)) } }, '☰')
     document.body.prepend(h('header', { class: 'nav' }, h('div', { class: 'nav-in' },
-      h('a', { class: 'brand', href: 'index.html' }, h('img', { src: 'assets/logo-128.png', alt: '' }), 'Stroy'), btn, links)))
+      h('a', { class: 'brand', href: 'index.html' }, h('img', { src: LOGO, alt: '' }), 'Stroy'), btn, links)))
     document.body.append(h('footer', {}, h('div', { class: 'foot' },
       h('span', {}, '© ' + new Date().getFullYear() + ' Stroy'),
-      h('a', { href: 'confidentialite.html' }, 'Confidentialité'), h('a', { href: 'conditions.html' }, 'Conditions d\'utilisation'),
-      h('a', { href: 'support.html' }, 'Support'),
-      h('span', {}, 'Stroy fonctionne avec Claude Code d\'Anthropic ; ce n\'est pas un produit Anthropic.'),
+      h('a', { href: 'confidentialite.html' }, t('Confidentialité')), h('a', { href: 'conditions.html' }, t('Conditions d\'utilisation')),
+      h('a', { href: 'support.html' }, t('Support')),
+      h('span', {}, t('Stroy fonctionne avec Claude Code d\'Anthropic ; ce n\'est pas un produit Anthropic.')),
       h('span', { class: 'sig' }, 'by SAMZULKIN'))))
     // scroll reveal (one observer, no scroll handler)
     const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: .12 }) : null
@@ -57,7 +69,7 @@
 
   function notConfigured(where) {
     const box = $(where || 'main')
-    if (box) box.prepend(h('div', { class: 'notice', role: 'status' }, 'Le service des comptes Stroy n\'est pas encore en ligne. Réessayez bientôt.'))
+    if (box) box.prepend(h('div', { class: 'notice', role: 'status' }, t('Le service des comptes Stroy n\'est pas encore en ligne. Réessayez bientôt.')))
     $$('form button, form input').forEach((e) => (e.disabled = true))
   }
 
@@ -111,7 +123,7 @@
   async function refreshNav() {
     const s = await session()
     const a = $('#nav-account')
-    if (s) { a.textContent = 'Mon compte'; a.href = 'compte.html' } else { a.textContent = 'Se connecter'; a.href = 'connexion.html' }
+    if (s) { a.textContent = t('Mon compte'); a.href = 'compte.html' } else { a.textContent = t('Se connecter'); a.href = 'connexion.html' }
     if (s) { const { data } = await sb.rpc('is_admin'); $('#nav-admin').classList.toggle('hidden', data !== true) }
   }
   async function banner() {
@@ -129,14 +141,8 @@
     if (!sb || page === 'admin' || location.protocol !== 'https:' || navigator.webdriver) return
     const nav = performance.getEntriesByType('navigation')[0]
     if (nav && nav.type !== 'navigate') return // reload, back and forward are not new views
-    let host = ''
-    try { host = document.referrer ? new URL(document.referrer).hostname.toLowerCase() : '' } catch {}
-    const is = (re) => re.test(host)
-    const from = !host ? 'direct' : host === location.hostname ? 'internal'
-      : is(/(^|\.)google\.[a-z.]+$/) ? 'google' : is(/(^|\.)(bing|duckduckgo|qwant|ecosia|yahoo|yandex)\.[a-z.]+$|^search\./) ? 'search'
-      : is(/(^|\.)(youtube|tiktok|instagram|facebook|twitter|x|discord|reddit|twitch)\.(com|tv|gg)$|^t\.co$|^youtu\.be$/) ? 'social' : 'other'
     const name = (location.pathname.split('/').pop() || 'index').replace(/\.html$/, '')
-    sb.rpc('record_visit', { p_page: name, p_from: from }).then(() => {}, () => {})
+    sb.rpc('record_visit', { p_page: name, p_from: L.from }).then(() => {}, () => {})
   }
   countVisit()
 
@@ -147,10 +153,10 @@
 
   // ───── gallery (public list, sharing when signed in, nothing visible before an admin accepts it) ─────
   const KIND = { map: 'Map', miniature: 'Miniature' }
-  const okImage = (s) => (typeof s === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(s) ? s : 'assets/logo-128.png')
+  const okImage = (s) => (typeof s === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(s) ? s : LOGO)
   const card = (c, ...extra) => h('article', { class: 'panel' }, h('img', { src: okImage(c.image), alt: c.title, loading: 'lazy' }),
     h('div', { class: 'g-body' }, h('h3', {}, c.title), c.description ? h('p', {}, c.description) : null,
-      h('div', { class: 'g-foot' }, `${KIND[c.kind] || ''} · par ${c.author || 'Anonyme'}${c.map_code ? ' · code ' + c.map_code : ''}`), ...extra))
+      h('div', { class: 'g-foot' }, t('{0} · par {1}', t(KIND[c.kind] || ''), c.author || t('Anonyme')) + (c.map_code ? ' · ' + t('code {0}', c.map_code) : '')), ...extra))
   /** 16:9 JPEG small enough for the database; the original file never leaves the browser. */
   async function shrink(file) {
     const b = await createImageBitmap(file)
@@ -190,13 +196,13 @@
       const { data } = await sb.rpc('my_creations')
       const T = { pending: ['en vérification', ''], approved: ['publiée', ' green'], rejected: ['refusée', ' red'] }
       $('#s-mine').classList.toggle('hidden', !(data && data.length))
-      $('#mine-body').replaceChildren(...(data || []).map((c) => h('tr', {}, h('td', { class: 'wrap' }, c.title), h('td', {}, h('span', { class: 'pill' + T[c.status][1] }, T[c.status][0])),
+      $('#mine-body').replaceChildren(...(data || []).map((c) => h('tr', {}, h('td', { class: 'wrap' }, c.title), h('td', {}, h('span', { class: 'pill' + T[c.status][1] }, t(T[c.status][0]))),
         h('td', {}, h('button', { class: 'btn btn-sm btn-ghost', type: 'button', onclick: async (e) => {
-          if (!confirm(`Supprimer « ${c.title} » de la galerie ?`)) return
+          if (!confirm(t('Supprimer « {0} » de la galerie ?', c.title))) return
           e.target.disabled = true
           const { error } = await sb.rpc('delete_my_creation', { p_id: c.id }); if (error) say(cm, fr(error), 'err')
           mine(); load(true)
-        } }, 'Supprimer')))))
+        } }, t('Supprimer'))))))
     }
     mine()
     let image = null
@@ -221,7 +227,7 @@
   pages.download = async () => {
     const btn = $('#dl-btn'), info = $('#dl-info')
     // a plan is required: signed-out -> sign in, no plan -> pricing
-    const need = (why, href, label) => { $('#dl-need').classList.remove('hidden'); say($('#dl-why'), why); const a = $('#dl-go'); a.href = href; a.textContent = label; info.textContent = '' }
+    const need = (why, href, label) => { $('#dl-need').classList.remove('hidden'); say($('#dl-why'), why); const a = $('#dl-go'); a.href = href; a.textContent = t(label); info.textContent = '' }
     if (!sb) { need('Le service des comptes Stroy n\'est pas encore en ligne. Réessayez bientôt.', 'index.html', 'Accueil'); return }
     if (!(await session())) return need('Connectez-vous ou créez un compte, puis choisissez un plan pour télécharger Stroy.', 'connexion.html?suite=telecharger', 'Se connecter')
     let plan = null
@@ -236,14 +242,14 @@
       const asset = (rel.assets || []).find((a) => /^Stroy-Setup-[\d.]+\.exe$/.test(a.name))
       if (!asset || !/^https:\/\/github\.com\//.test(asset.browser_download_url)) throw new Error('asset')
       btn.href = asset.browser_download_url
-      info.textContent = `Plan ${PLAN_NAME[plan]} · version ${String(rel.tag_name || '').replace(/^v/, '')} · ${(asset.size / 1e6).toFixed(0)} Mo · publiée le ${fmtDate(rel.published_at)}`
-    } catch { info.textContent = 'Dernière version disponible sur la page des versions.' }
+      info.textContent = t('Plan {0} · version {1} · {2} Mo · publiée le {3}', t(PLAN_NAME[plan]), String(rel.tag_name || '').replace(/^v/, ''), (asset.size / 1e6).toFixed(0), fmtDate(rel.published_at))
+    } catch { info.textContent = t('Dernière version disponible sur la page des versions.') }
   }
 
   // where to go after sign-in (?suite=admin|tarifs|telecharger, &plan=lite|standard|annual)
   const next = () => {
     const q = new URLSearchParams(location.search), s = q.get('suite'), pl = q.get('plan')
-    if (s === 'admin') return 'admin.html'
+    if (s === 'admin') return root + 'admin.html'
     if (s === 'galerie') return 'galerie.html#partager'
     if (s === 'telecharger') return 'telecharger.html'
     if (s === 'tarifs') return 'tarifs.html' + (/^(lite|standard|annual)$/.test(pl || '') ? '?plan=' + pl : '')
@@ -260,12 +266,12 @@
     $$('[data-buy]').forEach((b) => {
       const k = b.dataset.buy
       if (k === 'lite') { // free: an account is enough
-        if (current) { b.textContent = current === 'lite' ? 'Votre plan actuel' : 'Inclus dans votre plan'; b.disabled = true; b.closest('.plan').classList.toggle('current', current === 'lite'); return }
+        if (current) { b.textContent = t(current === 'lite' ? 'Votre plan actuel' : 'Inclus dans votre plan'); b.disabled = true; b.closest('.plan').classList.toggle('current', current === 'lite'); return }
         b.addEventListener('click', () => location.assign(s ? 'telecharger.html' : 'connexion.html?suite=telecharger#inscription'))
         return
       }
       // monthly and annual are the same Standard plan: already subscribed -> nothing more to buy here
-      if (current === 'standard' || current === 'lifetime') { b.textContent = current === 'lifetime' ? 'Inclus dans votre plan' : 'Déjà abonné'; b.disabled = true; return }
+      if (current === 'standard' || current === 'lifetime') { b.textContent = t(current === 'lifetime' ? 'Inclus dans votre plan' : 'Déjà abonné'); b.disabled = true; return }
 
       b.addEventListener('click', () => busy(b, async () => {
         if (!s) return location.assign('connexion.html?suite=tarifs&plan=' + k + '#inscription')
@@ -282,12 +288,12 @@
     if (!sb) return notConfigured('.narrow')
     if (await session()) return location.replace(next())
     const tabs = $$('.tabs button'), fIn = $('#f-signin'), fUp = $('#f-signup')
-    const show = (which) => { tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === which))); fIn.classList.toggle('hidden', which !== 'in'); fUp.classList.toggle('hidden', which !== 'up') }
-    tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.tab)))
+    const show = (which) => { tabs.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === which))); fIn.classList.toggle('hidden', which !== 'in'); fUp.classList.toggle('hidden', which !== 'up') }
+    tabs.forEach((b) => b.addEventListener('click', () => show(b.dataset.tab)))
     if (location.hash === '#inscription') show('up')
     // referral link: the code follows the new account (no cookie, no storage) and is proposed in Mon compte
     const refCode = ((new URLSearchParams(location.search).get('parrain') || '').toUpperCase().match(/^[A-Z0-9]{8}$/) || [])[0]
-    if (refCode) say($('#up-msg'), 'Code de parrainage ' + refCode + ' : après avoir vérifié votre adresse, validez-le dans Mon compte pour recevoir votre mois offert.', 'ok')
+    if (refCode) say($('#up-msg'), t('Code de parrainage {0} : après avoir vérifié votre adresse, validez-le dans Mon compte pour recevoir votre mois offert.', refCode), 'ok')
     fIn.addEventListener('submit', (e) => { e.preventDefault(); const m = $('#in-msg'); busy(e.submitter || $('button', fIn), async () => {
       say(m, 'Connexion…')
       const { error } = await sb.auth.signInWithPassword({ email: $('#in-email').value.trim(), password: $('#in-pass').value })
@@ -303,7 +309,7 @@
       if (st && st.signups_open === false) return say(m, 'Les inscriptions sont fermées pour le moment.', 'err')
       say(m, 'Création du compte…')
       const { error } = await sb.auth.signUp({ email: $('#up-email').value.trim(), password: pass,
-        options: { emailRedirectTo: base + 'verifier.html', data: { display_name: $('#up-name').value.trim().slice(0, 60), ...(refCode ? { parrain: refCode } : {}) } } })
+        options: { emailRedirectTo: root + 'verifier.html', data: { display_name: $('#up-name').value.trim().slice(0, 60), ...(refCode ? { parrain: refCode } : {}) } } })
       if (error) return say(m, fr(error), 'err')
       fUp.reset()
       say(m, 'Compte créé. Ouvrez le lien reçu par e-mail pour vérifier votre adresse, puis connectez-vous.', 'ok')
@@ -327,7 +333,7 @@
     sb.auth.onAuthStateChange((ev) => { if (ev === 'PASSWORD_RECOVERY') recovery() })
     if (/[?&#](code|token_hash|type=recovery)/.test(location.href)) { for (let i = 0; i < 20 && !(await session()); i++) await new Promise((r) => setTimeout(r, 250)); if (await session()) recovery() }
     fAsk.addEventListener('submit', (e) => { e.preventDefault(); const m = $('#ask-msg'); busy($('button', fAsk), async () => {
-      const { error } = await sb.auth.resetPasswordForEmail($('#ask-email').value.trim(), { redirectTo: base + 'reinitialiser.html' })
+      const { error } = await sb.auth.resetPasswordForEmail($('#ask-email').value.trim(), { redirectTo: root + 'reinitialiser.html' })
       // same answer whether the account exists or not (no account discovery)
       if (error && /rate|too many|security purposes/i.test(error.message)) return say(m, fr(error), 'err')
       say(m, 'Si un compte existe avec cette adresse, un e-mail de réinitialisation vient d\'être envoyé.', 'ok')
@@ -354,35 +360,36 @@
     if (!error && prof) {
       $('#p-name').value = prof.display_name || ''
       $('#p-bio').value = prof.bio || ''
-      $('#a-since').textContent = 'Membre depuis le ' + fmtDate(prof.created_at) + (prof.last_version ? ' · Stroy ' + prof.last_version + ' sur votre PC' : '')
+      $('#a-since').textContent = t('Membre depuis le {0}', fmtDate(prof.created_at)) + (prof.last_version ? ' · ' + t('Stroy {0} sur votre PC', prof.last_version) : '')
     }
     // plan
     ;(async () => {
       const pm = $('#pl-msg')
       if (new URLSearchParams(location.search).get('paiement') === 'ok') say(pm, 'Paiement reçu, merci ! Votre plan s\'active en quelques secondes.', 'ok')
       let p = {}
-      for (let i = 0; i < (new URLSearchParams(location.search).get('paiement') === 'ok' ? 10 : 1); i++) { // the Stripe webhook can take a few seconds
+      const tries = new URLSearchParams(location.search).get('paiement') === 'ok' ? 10 : 1
+      for (let i = 1; i <= tries; i++) { // the Stripe webhook can take a few seconds
         try { p = await myPlan() } catch { p = {} }
         if (p.plan && p.plan !== 'lite') break // after a payment, wait until the paid plan shows up
-        await new Promise((r) => setTimeout(r, 2000))
+        if (i < tries) await new Promise((r) => setTimeout(r, 2000))
       }
       if (!p.plan) {
-        $('#pl-name').textContent = p.status === 'past_due' ? 'Paiement en échec : mettez à jour votre carte.' : 'Aucun plan actif.'
+        $('#pl-name').textContent = t(p.status === 'past_due' ? 'Paiement en échec : mettez à jour votre carte.' : 'Aucun plan actif.')
         $('#pl-choose').classList.remove('hidden')
         if (p.stored_plan && p.stored_plan !== 'lifetime') $('#pl-portal').classList.remove('hidden')
       } else {
-        $('#pl-name').textContent = 'Plan ' + PLAN_NAME[p.plan]
+        $('#pl-name').textContent = t('Plan {0}', t(PLAN_NAME[p.plan]))
         $('#pl-dl').classList.remove('hidden')
         if (p.gift_until) {
-          $('#pl-detail').textContent = 'Mois offert par le parrainage, jusqu\'au ' + fmtDate(p.gift_until) + '. Aucun paiement, aucun renouvellement.'
-          $('#pl-choose').textContent = 'S\'abonner'; $('#pl-choose').classList.remove('hidden')
+          $('#pl-detail').textContent = t('Mois offert par le parrainage, jusqu\'au {0}. Aucun paiement, aucun renouvellement.', fmtDate(p.gift_until))
+          $('#pl-choose').textContent = t('S\'abonner'); $('#pl-choose').classList.remove('hidden')
         } else if (p.plan === 'standard') {
           $('#pl-portal').classList.remove('hidden')
-          if (p.plan === 'standard') $('#pl-detail').textContent = (p.cancel_at_period_end ? 'Résilié : accès jusqu\'au ' : 'Renouvellement le ') + fmtDate(p.period_end) + (p.status === 'past_due' ? ' · paiement en échec, mettez à jour votre carte' : '')
-        } else if (p.plan === 'lifetime') $('#pl-detail').textContent = 'Offert : toutes les fonctions, sans limite de durée.'
+          if (p.plan === 'standard') $('#pl-detail').textContent = (p.cancel_at_period_end ? t('Résilié : accès jusqu\'au {0}', fmtDate(p.period_end)) : t('Renouvellement le {0}', fmtDate(p.period_end))) + (p.status === 'past_due' ? ' · ' + t('paiement en échec, mettez à jour votre carte') : '')
+        } else if (p.plan === 'lifetime') $('#pl-detail').textContent = t('Offert : toutes les fonctions, sans limite de durée.')
         if (p.plan === 'lite') {
-          $('#pl-detail').textContent = 'Sans limite de temps (sauf Stroy Studio 2D et le Playtester IA).'
-          $('#pl-choose').textContent = 'Passer à Standard'; $('#pl-choose').classList.remove('hidden')
+          $('#pl-detail').textContent = t('Sans limite de temps (sauf Stroy Studio 2D, le Playtester IA et Stroy Video Replicator).')
+          $('#pl-choose').textContent = t('Passer à Standard'); $('#pl-choose').classList.remove('hidden')
           if (p.stored_plan === 'standard') $('#pl-portal').classList.remove('hidden') // past invoices
         }
       }
@@ -394,12 +401,12 @@
       const { data: r, error } = await sb.rpc('my_referral'), rm = $('#ref-msg')
       if (error || !r || (!r.open && !r.months && !r.active_until)) return $('#ref-box').classList.add('hidden')
       $('#ref-box').classList.remove('hidden'); $('#ref-share').classList.toggle('hidden', !r.open)
-      $('#ref-link').value = base + 'connexion.html?parrain=' + r.code + '#inscription'
-      $('#ref-count').textContent = `Personnes invitées : ${r.invited} · mois gagnés grâce à elles : ${r.rewarded}`
+      $('#ref-link').value = root + 'connexion.html?parrain=' + r.code + '#inscription'
+      $('#ref-count').textContent = t('Personnes invitées : {0} · mois gagnés grâce à elles : {1}', r.invited, r.rewarded)
       $('#ref-enter').classList.toggle('hidden', !(r.open && r.can_enter_code))
       const meant = String(user.user_metadata?.parrain || ''); if (/^[A-Z0-9]{8}$/.test(meant) && !$('#ref-code').value) $('#ref-code').value = meant
       $('#ref-months').classList.toggle('hidden', !r.months)
-      $('#ref-have').textContent = r.months > 1 ? `Vous avez ${r.months} mois de Standard offerts.` : 'Vous avez 1 mois de Standard offert.'
+      $('#ref-have').textContent = r.months > 1 ? t('Vous avez {0} mois de Standard offerts.', r.months) : t('Vous avez 1 mois de Standard offert.')
       return rm
     }
     referral().catch(() => {})
@@ -412,8 +419,8 @@
     $('#ref-start').addEventListener('click', (e) => busy(e.target, async () => {
       const { data, error } = await sb.rpc('start_gift_month')
       if (error) return say($('#ref-msg'), fr(error), 'err')
-      await referral(); $('#pl-name').textContent = 'Plan Standard'; $('#pl-detail').textContent = 'Mois offert par le parrainage, jusqu\'au ' + fmtDate(data) + '.'
-      say($('#ref-msg'), 'C\'est parti : Standard jusqu\'au ' + fmtDate(data) + '. Dans Stroy, il s\'active tout seul en quelques minutes.', 'ok')
+      await referral(); $('#pl-name').textContent = t('Plan {0}', 'Standard'); $('#pl-detail').textContent = t('Mois offert par le parrainage, jusqu\'au {0}. Aucun paiement, aucun renouvellement.', fmtDate(data))
+      say($('#ref-msg'), t('C\'est parti : Standard jusqu\'au {0}. Dans Stroy, il s\'active tout seul en quelques minutes.', fmtDate(data)), 'ok')
     }))
 
     // re-check the current password before sensitive changes
@@ -425,7 +432,7 @@
     }) })
     $('#f-email').addEventListener('submit', (e) => { e.preventDefault(); const m = $('#e-msg'); busy($('button', e.target), async () => {
       if (!(await recheck($('#e-pass').value))) return say(m, 'Mot de passe actuel incorrect.', 'err')
-      const { error } = await sb.auth.updateUser({ email: $('#e-new').value.trim() }, { emailRedirectTo: base + 'compte.html' })
+      const { error } = await sb.auth.updateUser({ email: $('#e-new').value.trim() }, { emailRedirectTo: root + 'compte.html' })
       say(m, error ? fr(error) : 'Confirmez le changement avec le lien envoyé par e-mail (à l\'ancienne et à la nouvelle adresse).', error ? 'err' : 'ok')
       if (!error) e.target.reset()
     }) })
@@ -442,7 +449,7 @@
     $('#b-logout').addEventListener('click', async () => { await sb.auth.signOut({ scope: 'local' }); location.replace('index.html') })
     $('#b-logout-all').addEventListener('click', async () => { await sb.auth.signOut({ scope: 'global' }); location.replace('index.html') })
     $('#f-delete').addEventListener('submit', (e) => { e.preventDefault(); const m = $('#d-msg'); busy($('button', e.target), async () => {
-      if ($('#d-confirm').value.trim() !== 'SUPPRIMER') return say(m, 'Tapez SUPPRIMER pour confirmer.', 'err')
+      if ($('#d-confirm').value.trim() !== t('SUPPRIMER')) return say(m, 'Tapez SUPPRIMER pour confirmer.', 'err')
       if (!(await recheck($('#d-pass').value))) return say(m, 'Mot de passe incorrect.', 'err')
       const { error } = await sb.rpc('delete_my_account')
       if (error) return say(m, fr(error), 'err')

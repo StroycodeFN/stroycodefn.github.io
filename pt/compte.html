@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.github.com; base-uri 'self'; form-action 'self'; object-src 'none'; manifest-src 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
+<meta name="description" content="Stroy, o aplicativo de desktop que dá uma interface de verdade ao Claude Code: código, agentes, Studio 2D.">
+<meta name="theme-color" content="#05030c">
+<title>Minha conta — Stroy</title>
+<script src="../assets/lang.js"></script>
+<link rel="icon" href="../favicon.ico">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/u.css">
+</head>
+<body data-page="account">
+<main>
+<section class="narrow u16">
+  <div class="panel"><h2>Minha conta</h2><p class="sub"><span id="a-email"></span></p><p class="small" id="a-since"></p>
+    <div class="row"><button class="btn btn-ghost btn-sm" id="b-logout" type="button">Sair</button><button class="btn btn-ghost btn-sm" id="b-logout-all" type="button">Sair de todos os dispositivos</button></div></div>
+  <div class="panel" id="plan-box"><h2>Meu plano</h2><p class="sub" id="pl-name">Verificando…</p><p class="small" id="pl-detail"></p>
+    <div class="meter hidden" id="pl-meter"><i id="pl-bar"></i></div>
+    <div class="row"><a class="btn hidden" id="pl-choose" href="tarifs.html">Escolher um plano</a><button class="btn btn-ghost hidden" id="pl-portal" type="button">Gerenciar minha assinatura</button><a class="btn btn-ghost hidden" id="pl-dl" href="telecharger.html">Baixar o Stroy</a></div>
+    <p class="msg" id="pl-msg" role="status" aria-live="polite"></p></div>
+  <div class="panel hidden" id="ref-box"><h2>Indicações</h2><p class="sub">Convide um criador: um mês de Standard grátis para ele, e um para você quando ele tiver usado o Stroy em 3 dias diferentes (no máximo 12 meses grátis por ano).</p>
+    <div id="ref-share"><label for="ref-link">Seu link</label><input id="ref-link" readonly><div class="row"><button class="btn btn-ghost btn-sm" id="ref-copy" type="button">Copiar o link</button></div><p class="small" id="ref-count"></p></div>
+    <div class="hidden" id="ref-enter"><label for="ref-code">Fui convidado: código de indicação</label><input id="ref-code" maxlength="12" autocomplete="off"><div class="row"><button class="btn btn-ghost btn-sm" id="ref-use" type="button">Validar o código</button></div></div>
+    <div class="hidden" id="ref-months"><p id="ref-have"></p><div class="row"><button class="btn" id="ref-start" type="button">Começar meu mês grátis</button></div></div>
+    <p class="msg" id="ref-msg" role="status" aria-live="polite"></p></div>
+  <form class="panel" id="f-profile" novalidate><h2>Perfil</h2>
+    <label for="p-name">Nome de exibição</label><input id="p-name" maxlength="60" autocomplete="nickname">
+    <label for="p-bio">Sobre</label><textarea id="p-bio" maxlength="500"></textarea>
+    <div class="row"><button class="btn" type="submit">Salvar</button></div><p class="msg" id="p-msg" role="status" aria-live="polite"></p></form>
+  <form class="panel" id="f-email" novalidate><h2>Endereço de e-mail</h2><p class="sub">Um link de confirmação é enviado aos dois endereços.</p>
+    <label for="e-new">Novo endereço</label><input id="e-new" type="email" autocomplete="email" required>
+    <label for="e-pass">Senha atual</label><input id="e-pass" type="password" autocomplete="current-password" required>
+    <div class="row"><button class="btn" type="submit">Mudar de endereço</button></div><p class="msg" id="e-msg" role="status" aria-live="polite"></p></form>
+  <form class="panel" id="f-pass" novalidate><h2>Senha</h2>
+    <label for="w-old">Senha atual</label><input id="w-old" type="password" autocomplete="current-password" required>
+    <label for="w-new">Nova senha</label><input id="w-new" type="password" autocomplete="new-password" minlength="10" required>
+    <label for="w-new2">Confirmar</label><input id="w-new2" type="password" autocomplete="new-password" required>
+    <div class="row"><button class="btn" type="submit">Mudar a senha</button></div><p class="msg" id="w-msg" role="status" aria-live="polite"></p></form>
+  <form class="panel" id="f-delete" novalidate><h2>Excluir a conta</h2><p class="sub">Definitivo: a sua conta e o seu perfil são apagados. Os seus projetos e conversas, guardados no seu PC, não são afetados.</p>
+    <label for="d-confirm">Digite EXCLUIR</label><input id="d-confirm" autocomplete="off">
+    <label for="d-pass">Senha</label><input id="d-pass" type="password" autocomplete="current-password">
+    <div class="row"><button class="btn btn-danger" type="submit">Excluir minha conta</button></div><p class="msg" id="d-msg" role="status" aria-live="polite"></p></form>
+</section>
+</main>
+<script src="../assets/config.js"></script>
+<script src="../assets/supabase.js"></script>
+<script src="../assets/lang-pt.js"></script>
+<script src="../assets/app.js"></script>
+</body>
+</html>

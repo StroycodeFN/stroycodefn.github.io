@@ -172,3 +172,6 @@ main > .msg { text-align: center; }
 .gallery h3 { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
 .gallery p { margin: 0; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
 .gallery .g-foot { margin-top: auto; padding-top: 6px; font-size: 13px; color: var(--muted); }
+.nav-lang { width: auto; padding: 6px 8px; font-size: 13px; border-radius: 8px; }
+.nav-lang option { background: #0d0a18; color: #fff; }
+@media (max-width: 760px) { .nav-lang { width: 100%; margin-top: 12px; padding: 11px 12px; font-size: 16px; } }

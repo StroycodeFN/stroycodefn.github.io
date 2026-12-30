@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.github.com; base-uri 'self'; form-action 'self'; object-src 'none'; manifest-src 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
+<meta name="description" content="Stroy, the desktop app that gives Claude Code a real interface: code, agents, Studio 2D.">
+<meta name="theme-color" content="#05030c">
+<title>Forgot password — Stroy</title>
+<script src="../assets/lang.js"></script>
+<link rel="icon" href="../favicon.ico">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/u.css">
+</head>
+<body data-page="reset">
+<main>
+<section class="narrow"><div class="panel">
+  <form id="f-ask" novalidate>
+    <h2>Forgot password</h2><p class="sub">Get a link to choose a new password.</p>
+    <label for="ask-email">Email address of the account</label><input id="ask-email" type="email" autocomplete="email" required>
+    <div class="row"><button class="btn" type="submit">Send the link</button><a class="small" href="connexion.html">Back to sign in</a></div>
+    <p class="msg" id="ask-msg" role="status" aria-live="polite"></p>
+  </form>
+  <form id="f-new" class="hidden" novalidate>
+    <h2>New password</h2>
+    <label for="new-pass">New password</label><input id="new-pass" type="password" autocomplete="new-password" minlength="10" required>
+    <p class="hint">At least 10 characters, with letters and digits.</p>
+    <label for="new-pass2">Confirm</label><input id="new-pass2" type="password" autocomplete="new-password" required>
+    <div class="row"><button class="btn" type="submit">Save</button></div>
+    <p class="msg" id="new-msg" role="status" aria-live="polite"></p>
+  </form>
+</div></section>
+</main>
+<script src="../assets/config.js"></script>
+<script src="../assets/supabase.js"></script>
+<script src="../assets/lang-en.js"></script>
+<script src="../assets/app.js"></script>
+</body>
+</html>

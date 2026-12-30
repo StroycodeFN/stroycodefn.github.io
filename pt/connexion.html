@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.github.com; base-uri 'self'; form-action 'self'; object-src 'none'; manifest-src 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
+<meta name="description" content="Stroy, o aplicativo de desktop que dá uma interface de verdade ao Claude Code: código, agentes, Studio 2D.">
+<meta name="theme-color" content="#05030c">
+<title>Entrar — Stroy</title>
+<script src="../assets/lang.js"></script>
+<link rel="icon" href="../favicon.ico">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/u.css">
+</head>
+<body data-page="login">
+<main>
+<section class="narrow">
+  <div class="panel">
+    <div class="tabs" role="tablist"><button type="button" role="tab" data-tab="in" aria-selected="true">Entrar</button><button type="button" role="tab" data-tab="up" aria-selected="false">Criar uma conta</button></div>
+    <form id="f-signin" novalidate>
+      <label for="in-email">Endereço de e-mail</label><input id="in-email" type="email" autocomplete="email" required>
+      <label for="in-pass">Senha</label><input id="in-pass" type="password" autocomplete="current-password" required>
+      <div class="row"><button class="btn" type="submit">Entrar</button><a class="small" href="reinitialiser.html">Esqueceu a senha?</a></div>
+      <p class="msg" id="in-msg" role="status" aria-live="polite"></p>
+    </form>
+    <form id="f-signup" class="hidden" novalidate>
+      <label for="up-name">Nome de exibição</label><input id="up-name" maxlength="60" autocomplete="nickname">
+      <label for="up-email">Endereço de e-mail</label><input id="up-email" type="email" autocomplete="email" required>
+      <label for="up-pass">Senha</label><input id="up-pass" type="password" autocomplete="new-password" minlength="10" required>
+      <p class="hint">Pelo menos 10 caracteres, com letras e números.</p>
+      <label for="up-pass2">Confirmar a senha</label><input id="up-pass2" type="password" autocomplete="new-password" required>
+      <label class="small u13"><input id="up-terms" type="checkbox" class="u14"> Aceito os <a href="conditions.html">termos de uso</a> e a <a href="confidentialite.html">política de privacidade</a>.</label>
+      <div class="row"><button class="btn" type="submit">Criar minha conta</button></div>
+      <p class="msg" id="up-msg" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+  <p class="small u15">A sua conta Stroy é independente da sua conta Claude.</p>
+</section>
+</main>
+<script src="../assets/config.js"></script>
+<script src="../assets/supabase.js"></script>
+<script src="../assets/lang-pt.js"></script>
+<script src="../assets/app.js"></script>
+</body>
+</html>
